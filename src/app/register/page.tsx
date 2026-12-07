@@ -74,8 +74,11 @@ function RegisterForm() {
   const searchParams = useSearchParams();
   const reduceMotion = useReducedMotion();
   const { notify } = useToast();
+  const requestedRole = searchParams.get("role");
   const initialRole: UserRole =
-    searchParams.get("role") === "TENANT" ? "TENANT" : "LANDLORD";
+    requestedRole === "TENANT" || requestedRole === "AGENT"
+      ? requestedRole
+      : "LANDLORD";
   const [showPassword, setShowPassword] = useState(false);
   const [selectedRole, setSelectedRole] = useState<UserRole>(initialRole);
   const {

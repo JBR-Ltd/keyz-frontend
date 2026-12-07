@@ -41,6 +41,7 @@ import { deleteDraft } from "@/lib/propertyDrafts";
 import { propertyPath } from "@/lib/publicIds";
 import { useToast } from "@/components/ui/toast";
 import { EmptyState } from "@/components/ui/empty-state";
+import { PhoneTabSelect } from "@/components/ui/phone-tab-select";
 
 interface HostListingsViewProps {
   role: HostListingRole;
@@ -478,7 +479,16 @@ export default function HostListingsView({
             aria-label="Filter listings"
             className="mb-7 flex flex-col gap-4 border-y border-border py-4 lg:flex-row lg:items-center lg:justify-between"
           >
-            <div className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-1 lg:pb-0">
+            <PhoneTabSelect
+              ariaLabel="Filter listings"
+              value={activeFilter}
+              options={FILTERS.map((filter) => ({
+                value: filter.id,
+                label: `${filter.label} (${filterCounts[filter.id]})`,
+              }))}
+              onChange={setActiveFilter}
+            />
+            <div className="-mx-1 hidden gap-1 overflow-x-auto px-1 pb-1 sm:flex lg:pb-0">
               {FILTERS.map((filter) => (
                 <button
                   key={filter.id}

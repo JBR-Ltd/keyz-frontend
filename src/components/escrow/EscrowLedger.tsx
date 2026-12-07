@@ -28,6 +28,7 @@ import {
   type EscrowStatus,
 } from "@/lib/escrow";
 import { EmptyState } from "@/components/ui/empty-state";
+import { PhoneTabSelect } from "@/components/ui/phone-tab-select";
 
 // === Types
 
@@ -482,8 +483,17 @@ export default function EscrowLedger({
               Gross funds, fees, and the amount received are shown separately.
             </p>
           </div>
+          <PhoneTabSelect
+            ariaLabel="Filter escrow activity"
+            value={filter}
+            options={FILTER_OPTIONS.map((option) => ({
+              value: option.value,
+              label: `${option.label} (${filterCounts[option.value]})`,
+            }))}
+            onChange={setFilter}
+          />
           <div
-            className="flex flex-wrap gap-2"
+            className="hidden flex-wrap gap-2 sm:flex"
             aria-label="Filter escrow activity"
           >
             {FILTER_OPTIONS.map((option) => (

@@ -41,9 +41,15 @@ const nextConfig: NextConfig = {
         destination: "/",
         permanent: true,
       },
+      // Rello has launched; old waitlist links land on the home page
+      {
+        source: "/waitlist",
+        destination: "/",
+        permanent: true,
+      },
       {
         source: "/marketing/waitlist",
-        destination: "/waitlist",
+        destination: "/",
         permanent: true,
       },
     ];

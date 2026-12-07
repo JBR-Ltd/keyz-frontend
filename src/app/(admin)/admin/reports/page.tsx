@@ -13,6 +13,7 @@ import {
   type ReportReason,
 } from "@/lib/marketplace";
 import { EmptyState } from "@/components/ui/empty-state";
+import { PhoneTabSelect } from "@/components/ui/phone-tab-select";
 
 const REASON_LABELS: Record<ReportReason, string> = {
   FAKE_LISTING: "Fake or not theirs",
@@ -140,8 +141,21 @@ export default function AdminReportsPage(): ReactElement {
         listings admin; this page records what was decided and why.
       </p>
 
+      <PhoneTabSelect
+        ariaLabel="Report status"
+        value={filter}
+        options={FILTERS.map((item) => ({ value: item.id, label: item.label }))}
+        onChange={(next) => {
+          if (filter !== next) {
+            setFilter(next);
+            setPage(0);
+            setReloadKey((current) => current + 1);
+          }
+        }}
+        className="mt-8"
+      />
       <div
-        className="mt-8 flex flex-wrap gap-2"
+        className="mt-8 hidden flex-wrap gap-2 sm:flex"
         role="tablist"
         aria-label="Report status"
       >

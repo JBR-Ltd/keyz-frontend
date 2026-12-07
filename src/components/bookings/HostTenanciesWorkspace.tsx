@@ -56,6 +56,7 @@ import {
 } from "@/lib/bookingPayments";
 import { useDialogFocus } from "@/lib/useDialogFocus";
 import { EmptyState } from "@/components/ui/empty-state";
+import { PhoneTabSelect } from "@/components/ui/phone-tab-select";
 
 // === Types
 
@@ -734,7 +735,16 @@ export default function HostTenanciesWorkspace({
       </header>
 
       <div className="mt-8 flex flex-col gap-4 border-y border-border/70 py-4 lg:flex-row lg:items-center lg:justify-between">
-        <div className="overflow-x-auto">
+        <PhoneTabSelect
+          ariaLabel="Filter tenancies"
+          value={activeTab}
+          options={TENANCY_TABS.map((tab) => ({
+            value: tab.id,
+            label: `${tab.label} (${countForTab(tab.id)})`,
+          }))}
+          onChange={setActiveTab}
+        />
+        <div className="hidden overflow-x-auto sm:block">
           <div className="flex min-w-max gap-1" aria-label="Filter tenancies">
             {TENANCY_TABS.map((tab) => {
               const active = activeTab === tab.id;

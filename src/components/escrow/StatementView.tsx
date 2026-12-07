@@ -26,6 +26,7 @@ import {
 } from "@/lib/instalments";
 import { cn } from "@/lib/utils";
 import { EmptyState } from "@/components/ui/empty-state";
+import { PhoneTabSelect } from "@/components/ui/phone-tab-select";
 
 // === Types
 
@@ -541,7 +542,17 @@ export default function StatementView(): ReactElement {
               <legend className="font-body text-xs font-bold uppercase tracking-[0.12em] text-muted">
                 Statement period
               </legend>
-              <div className="mt-2 flex flex-wrap gap-2">
+              <PhoneTabSelect
+                ariaLabel="Statement period"
+                value={preset}
+                options={PRESET_OPTIONS.map((option) => ({
+                  value: option.id,
+                  label: option.label,
+                }))}
+                onChange={applyPreset}
+                className="mt-2"
+              />
+              <div className="mt-2 hidden flex-wrap gap-2 sm:flex">
                 {PRESET_OPTIONS.map((option) => (
                   <button
                     key={option.id}

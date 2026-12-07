@@ -18,6 +18,7 @@ import {
 } from "@/lib/adminRisk";
 import type { EscrowEntry } from "@/lib/escrow";
 import { EmptyState } from "@/components/ui/empty-state";
+import { PhoneTabSelect } from "@/components/ui/phone-tab-select";
 
 // === Constants
 
@@ -329,8 +330,14 @@ export default function AdminRiskPage(): ReactElement {
       </header>
 
       <section className="mt-8">
+        <PhoneTabSelect
+          ariaLabel="Risk flag status"
+          value={filter}
+          options={FILTERS.map((item) => ({ value: item.id, label: item.label }))}
+          onChange={setFilter}
+        />
         <div
-          className="flex flex-wrap gap-2"
+          className="hidden flex-wrap gap-2 sm:flex"
           role="tablist"
           aria-label="Risk flag status"
         >

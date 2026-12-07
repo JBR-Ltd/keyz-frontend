@@ -23,7 +23,6 @@ const MARKETPLACE_LINKS = [
 
 const COMPANY_LINKS = [
   { label: "How it works", href: "/#how-it-works" },
-  { label: "Waitlist", href: "/waitlist" },
   { label: "Policies", href: "/policies" },
 ];
 
