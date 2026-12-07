@@ -18,7 +18,6 @@ const NAV_LINKS = [
     sectionId: "how-it-works",
   },
   { label: "For hosts", href: "/#for-hosts", sectionId: "for-hosts" },
-  { label: "Waitlist", href: "/waitlist", sectionId: null },
 ] as const;
 
 const LANDING_SECTION_IDS = ["how-it-works", "for-hosts"] as const;
@@ -49,16 +48,14 @@ export default function Navbar(): ReactElement {
     href: string,
     sectionId: LandingSectionId | null,
   ): boolean =>
-    isActiveSection(sectionId) ||
-    (href === "/waitlist" &&
-      (pathname === "/waitlist" || pathname === "/marketing/waitlist"));
+    isActiveSection(sectionId) || (sectionId === null && pathname === href);
   const activeLinkCurrent = (
     href: string,
     sectionId: LandingSectionId | null,
   ): "location" | "page" | undefined => {
     if (!isActiveLink(href, sectionId)) return undefined;
 
-    return href === "/waitlist" ? "page" : "location";
+    return sectionId === null ? "page" : "location";
   };
 
   useEffect(() => {

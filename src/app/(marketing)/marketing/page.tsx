@@ -1,5 +1,4 @@
 import type { ReactElement } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import Footer from "@/components/Footer";
@@ -17,6 +16,22 @@ import {
   structuredDataJson,
   type SeoProperty,
 } from "@/lib/seoProperties";
+
+/** What a landlord or agent actually does, in the order the product makes them do it. */
+const HOST_STEPS = [
+  {
+    title: "List it",
+    body: "Add photos, the rent and your terms. A virtual tour is optional and helps renters decide faster.",
+  },
+  {
+    title: "Get it checked",
+    body: "Upload a utility bill for the address. When the name and address match, the listing goes live on its own.",
+  },
+  {
+    title: "Get paid",
+    body: "The renter pays Rello, not you. The money is released to your bank once they have moved in.",
+  },
+];
 
 interface EditorialListingProps {
   property: SeoProperty;
@@ -184,39 +199,51 @@ export default async function MarketingLandingPage(): Promise<ReactElement> {
         id="for-hosts"
         className="scroll-mt-14 px-5 py-14 sm:px-8 sm:py-16 lg:px-10 lg:py-20"
       >
-        <div className="mx-auto grid max-w-7xl overflow-hidden rounded-[1.5rem] bg-primary lg:grid-cols-[1.1fr_0.9fr]">
-          <div className="relative min-h-[18rem] sm:min-h-[24rem] lg:min-h-[26rem]">
-            <Image
-              src="/images/newsletter-house.jpg"
-              alt="A modern home illuminated in the evening"
-              fill
-              sizes="(min-width: 1024px) 58vw, 100vw"
-              className="object-cover object-center"
-            />
-            <div
-              className="absolute inset-0 bg-[linear-gradient(180deg,transparent_60%,rgba(3,29,43,0.24))]"
-              aria-hidden="true"
-            />
-          </div>
-          <div className="flex flex-col justify-center p-7 text-white sm:p-10 lg:p-12">
-            <p className="font-accent text-xs font-bold uppercase tracking-[0.24em] text-accent">
-              For landlords and agents
-            </p>
-            <h2 className="mt-3 font-display text-3xl font-bold leading-tight sm:text-4xl">
-              Put your property in front of renters ready to move.
+        <div className="mx-auto grid max-w-7xl gap-10 border-t border-primary/15 pt-10 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-16 lg:pt-14">
+          <div>
+            <h2 className="font-display text-[2rem] font-bold leading-[1.1] text-primary sm:text-5xl">
+              Letting a home? List it on Rello.
             </h2>
-            <p className="mt-4 font-body text-sm leading-6 text-white/70 sm:text-base sm:leading-7">
-              Publish listings, review requests, manage tenancies, and follow
-              payments from one workspace.
+            <p className="mt-4 max-w-md font-body text-base leading-7 text-muted">
+              Renters here can only book homes we have checked, and their rent
+              waits safely with Rello until they move in. You deal with fewer
+              time-wasters and get paid without chasing anyone.
             </p>
-            <Link
-              href="/register?role=LANDLORD"
-              className="mt-6 inline-flex min-h-12 w-fit items-center gap-2 rounded-full bg-accent px-6 font-body text-sm font-bold text-primary transition-colors hover:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-primary"
-            >
-              List a property
-              <ArrowRight size={17} aria-hidden="true" />
-            </Link>
+            <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
+              <Link
+                href="/register?role=LANDLORD"
+                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-primary px-7 font-body text-sm font-bold text-white transition-colors hover:bg-accent hover:text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
+              >
+                List a property
+                <ArrowRight size={17} aria-hidden="true" />
+              </Link>
+              <Link
+                href="/register?role=AGENT"
+                className="inline-flex min-h-12 items-center justify-center font-body text-sm font-bold text-primary underline decoration-primary/30 underline-offset-4 hover:decoration-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-accent sm:min-h-0"
+              >
+                I am an agent
+              </Link>
+            </div>
           </div>
+
+          <ol className="grid gap-0 sm:grid-cols-3 sm:gap-8">
+            {HOST_STEPS.map((step, index) => (
+              <li
+                key={step.title}
+                className="border-t border-primary/15 py-5 first:border-t-0 first:pt-0 sm:border-t-0 sm:py-0"
+              >
+                <span className="font-display text-4xl font-bold text-accent-alt">
+                  {String(index + 1).padStart(2, "0")}
+                </span>
+                <h3 className="mt-2 font-body text-lg font-bold text-primary">
+                  {step.title}
+                </h3>
+                <p className="mt-1.5 font-body text-sm leading-6 text-muted">
+                  {step.body}
+                </p>
+              </li>
+            ))}
+          </ol>
         </div>
       </section>
 

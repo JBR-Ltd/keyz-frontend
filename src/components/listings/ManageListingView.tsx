@@ -74,6 +74,7 @@ import {
 } from "@/lib/propertyVerification";
 import type { TourSummary } from "@/lib/types/tour";
 import { EmptyState } from "@/components/ui/empty-state";
+import { PhoneTabSelect } from "@/components/ui/phone-tab-select";
 
 interface ManageListingViewProps {
   propertyId: string;
@@ -780,10 +781,20 @@ export default function ManageListingView({
           </div>
         </header>
 
+        <PhoneTabSelect
+          ariaLabel="Listing management sections"
+          value={activeSection}
+          options={MANAGEMENT_TABS.map((tab) => ({
+            value: tab.id,
+            label: tab.label,
+          }))}
+          onChange={activateSection}
+          className="border-y border-border py-3"
+        />
         <div
           role="tablist"
           aria-label="Listing management sections"
-          className="flex gap-1 overflow-x-auto border-y border-border py-2"
+          className="hidden gap-1 overflow-x-auto border-y border-border py-2 sm:flex"
         >
           {MANAGEMENT_TABS.map((tab, index) => {
             const active = activeSection === tab.id;
