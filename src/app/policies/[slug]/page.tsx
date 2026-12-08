@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ReactElement } from "react";
+import PolicyFeedback from "@/components/public/PolicyFeedback";
 import { POLICIES, findPolicy } from "@/lib/policies";
 import { siteUrl } from "@/lib/seoProperties";
 
@@ -92,10 +93,7 @@ export default async function PolicyPage({
           ))}
         </div>
 
-        <p className="mt-12 rounded-2xl border border-border bg-bg p-6 font-body text-sm leading-6 text-muted">
-          Something here not matching what the product does? Tell us. A policy
-          that is not true is worse than no policy.
-        </p>
+        <PolicyFeedback />
       </article>
     </main>
   );
