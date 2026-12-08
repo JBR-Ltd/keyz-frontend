@@ -1,6 +1,9 @@
+import { ChevronLeft } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ReactElement } from "react";
+import { PendingIconSwap } from "@/components/ui/pending-link";
+import PolicyFeedback from "@/components/public/PolicyFeedback";
 import { POLICIES, findPolicy } from "@/lib/policies";
 import { siteUrl } from "@/lib/seoProperties";
 
@@ -43,8 +46,11 @@ export default async function PolicyPage({
       <article className="mx-auto max-w-3xl">
         <Link
           href="/policies"
-          className="font-body text-sm font-bold text-muted underline-offset-4 hover:text-primary hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          className="inline-flex min-h-11 items-center gap-2 font-body text-sm font-bold text-muted transition-colors duration-200 hover:text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
         >
+          <PendingIconSwap size={17}>
+            <ChevronLeft size={17} aria-hidden="true" />
+          </PendingIconSwap>
           All policies
         </Link>
 
@@ -92,10 +98,7 @@ export default async function PolicyPage({
           ))}
         </div>
 
-        <p className="mt-12 rounded-2xl border border-border bg-bg p-6 font-body text-sm leading-6 text-muted">
-          Something here not matching what the product does? Tell us. A policy
-          that is not true is worse than no policy.
-        </p>
+        <PolicyFeedback />
       </article>
     </main>
   );

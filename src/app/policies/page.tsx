@@ -1,5 +1,7 @@
+import { ChevronLeft } from "lucide-react";
 import Link from "next/link";
 import type { ReactElement } from "react";
+import BackButton from "@/components/navigation/BackButton";
 import { POLICIES, POLICY_UPDATED } from "@/lib/policies";
 import { siteUrl } from "@/lib/seoProperties";
 
@@ -14,6 +16,13 @@ export default function PoliciesPage(): ReactElement {
   return (
     <main className="min-h-screen bg-surface-soft px-5 py-12 sm:px-8 lg:px-10 lg:py-16">
       <div className="mx-auto max-w-3xl">
+        <BackButton
+          fallbackHref="/"
+          className="mb-6 inline-flex min-h-11 items-center gap-2 font-body text-sm font-bold text-muted transition-colors duration-200 hover:text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+        >
+          <ChevronLeft size={17} aria-hidden="true" />
+          Back
+        </BackButton>
         <p className="font-accent text-xs font-bold uppercase tracking-[0.25em] text-accent-alt">
           The rules we run on
         </p>
