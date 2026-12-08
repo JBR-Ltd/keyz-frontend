@@ -80,7 +80,7 @@ export default function ChatAttachmentCard({
         </span>
       ) : null}
       <span className="block px-3 py-2.5">
-        <span className="flex items-center gap-1.5 font-accent text-[10px] font-bold uppercase tracking-[0.16em] text-accent-alt">
+        <span className="flex items-center gap-1.5 font-accent text-[11px] font-bold uppercase tracking-[0.16em] text-accent-alt">
           {ICONS[attachment.type]}
           {LABELS[attachment.type]}
         </span>

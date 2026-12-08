@@ -25,6 +25,7 @@ import {
   UTILITY_BILL_TYPES,
   type PropertyVerificationResult,
 } from "@/lib/propertyVerification";
+import { PendingIconSwap } from "@/components/ui/pending-link";
 
 interface ListingVerificationViewProps {
   propertyId: string;
@@ -151,7 +152,9 @@ export default function ListingVerificationView({
         href={manageHref}
         className="inline-flex items-center gap-2 font-body text-sm font-medium text-muted transition-all duration-200 ease-in-out hover:text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
       >
-        <ArrowLeft size={15} aria-hidden="true" />
+        <PendingIconSwap size={15}>
+          <ArrowLeft size={15} aria-hidden="true" />
+        </PendingIconSwap>
         Back to the listing
       </Link>
 

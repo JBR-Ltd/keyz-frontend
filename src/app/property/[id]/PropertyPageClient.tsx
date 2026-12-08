@@ -1766,7 +1766,7 @@ export default function PropertyPageClient({
         <div className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 rounded-2xl border border-border/80 bg-bg/95 p-2.5 shadow-[0_14px_35px_-18px_rgba(1,57,81,0.65)] backdrop-blur-md lg:hidden">
           <div className="mx-auto flex max-w-7xl items-center gap-3">
             <div className="min-w-0 flex-1">
-              <p className="font-body text-[10px] font-bold uppercase tracking-[0.12em] text-muted sm:text-[11px]">
+              <p className="font-body text-[11px] font-bold uppercase tracking-[0.12em] text-muted">
                 {getRentalPeriodLabel(property.rentalMode)}
               </p>
               <p className="truncate font-display text-base font-bold text-primary sm:text-lg">

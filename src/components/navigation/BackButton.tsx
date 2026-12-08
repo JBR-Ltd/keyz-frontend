@@ -2,7 +2,9 @@
 
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 import { useCallback, useEffect, useTransition } from "react";
+import { Loader2 } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { cn } from "@/lib/utils";
 import { AsyncButtonContent } from "@/components/ui/async-button-content";
 import {
   getInternalBackDestination,
@@ -77,7 +79,24 @@ export default function BackButton({
           {children}
         </AsyncButtonContent>
       ) : (
-        children
+        <>
+          {/* The arrow turns into the app's spinner while the page loads, so a tap is answered at once */}
+          {isPending ? (
+            <Loader2
+              aria-hidden="true"
+              size={16}
+              className="shrink-0 animate-spin text-accent-alt"
+            />
+          ) : null}
+          <span
+            className={cn(
+              "contents",
+              isPending && "[&>svg:first-child]:hidden",
+            )}
+          >
+            {children}
+          </span>
+        </>
       )}
     </button>
   );

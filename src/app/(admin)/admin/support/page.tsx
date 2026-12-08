@@ -26,6 +26,7 @@ import {
   type SupportTicket,
 } from "@/lib/support";
 import { EmptyState } from "@/components/ui/empty-state";
+import { PendingIconSwap } from "@/components/ui/pending-link";
 
 const FILTERS: SelectOption[] = [
   { value: "OPEN", label: "Needs a reply" },
@@ -124,7 +125,9 @@ function AdminSupportInbox(): ReactElement {
           href="/admin/support"
           className="-ml-2 mb-2 inline-flex min-h-11 items-center gap-1 rounded-full px-2 font-body text-sm font-bold text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-accent lg:hidden"
         >
-          <ChevronLeft size={20} aria-hidden="true" />
+          <PendingIconSwap size={20}>
+            <ChevronLeft size={20} aria-hidden="true" />
+          </PendingIconSwap>
           Support inbox
         </Link>
       ) : null}

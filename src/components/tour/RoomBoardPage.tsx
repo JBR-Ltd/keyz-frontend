@@ -37,6 +37,7 @@ import {
 import { ROOM_TYPES, SIZE_OPTIONS } from "@/lib/tourConstants";
 import type { Floor, Room, SizeBucket } from "@/lib/types/tour";
 import { EmptyState } from "@/components/ui/empty-state";
+import { PendingIconSwap } from "@/components/ui/pending-link";
 
 interface RoomBoardPageProps {
   propertyId: number;
@@ -207,7 +208,9 @@ export default function RoomBoardPage({
             href={`/${role}/listings/${propertyId}`}
             className="inline-flex min-h-11 items-center gap-2 rounded-full bg-primary px-5 font-body text-sm font-bold text-white"
           >
-            <ArrowLeft size={15} />
+            <PendingIconSwap size={15}>
+              <ArrowLeft size={15} />
+            </PendingIconSwap>
             Back to listing
           </Link>
         </div>
@@ -222,7 +225,9 @@ export default function RoomBoardPage({
           href={`/${role}/listings/${propertyId}`}
           className="inline-flex items-center gap-2 font-body text-sm font-medium text-muted transition-colors hover:text-primary"
         >
-          <ArrowLeft size={15} aria-hidden="true" />
+          <PendingIconSwap size={15}>
+            <ArrowLeft size={15} aria-hidden="true" />
+          </PendingIconSwap>
           Back to listing
         </Link>
 

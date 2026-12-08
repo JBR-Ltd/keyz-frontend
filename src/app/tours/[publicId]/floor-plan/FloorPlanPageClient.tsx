@@ -29,6 +29,7 @@ import type {
   PublicTourRoom,
   Room,
 } from "@/lib/types/tour";
+import { PendingIconSwap } from "@/components/ui/pending-link";
 
 type ViewMode = "blueprint" | "3d";
 
@@ -208,7 +209,9 @@ export default function FloorPlanPageClient({
           href={`/property/${publicId}`}
           className="inline-flex items-center gap-2 font-body text-sm font-medium text-muted hover:text-primary"
         >
-          <ArrowLeft size={15} />
+          <PendingIconSwap size={15}>
+            <ArrowLeft size={15} />
+          </PendingIconSwap>
           Back to listing
         </Link>
 

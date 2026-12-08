@@ -78,7 +78,7 @@ export default function ForgotPasswordPage() {
       <AuthSplitLayout
         leftContent={
           <div className="max-w-lg">
-            <p className="font-accent text-xs font-bold uppercase tracking-[0.3em] text-accent">
+            <p className="font-accent text-xs font-bold uppercase tracking-[0.3em] text-accent-alt">
               Rello account recovery
             </p>
             <h2 className="mt-5 font-display text-5xl font-bold leading-tight text-white">
@@ -142,7 +142,7 @@ export default function ForgotPasswordPage() {
             </section>
           ) : (
             <>
-              <p className="font-accent text-xs font-bold uppercase tracking-[0.25em] text-accent">
+              <p className="font-accent text-xs font-bold uppercase tracking-[0.25em] text-accent-alt">
                 Password help
               </p>
               <h1 className="mt-4 font-display text-4xl font-bold leading-tight text-primary sm:text-5xl">

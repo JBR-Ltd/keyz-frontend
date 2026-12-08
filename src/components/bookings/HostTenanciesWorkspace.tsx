@@ -930,7 +930,7 @@ export default function HostTenanciesWorkspace({
                     </div>
 
                     <div className="min-w-0 rounded-lg bg-surface-soft p-3 xl:bg-transparent xl:p-0">
-                      <p className="font-body text-[10px] font-bold uppercase tracking-[0.12em] text-muted xl:sr-only">
+                      <p className="font-body text-[11px] font-bold uppercase tracking-[0.12em] text-muted xl:sr-only">
                         Tenant
                       </p>
                       <div className="mt-2 flex min-w-0 items-center gap-2.5 xl:mt-0">
@@ -952,7 +952,7 @@ export default function HostTenanciesWorkspace({
                     </div>
 
                     <div className="rounded-lg bg-surface-soft p-3 xl:bg-transparent xl:p-0">
-                      <p className="font-body text-[10px] font-bold uppercase tracking-[0.12em] text-muted xl:sr-only">
+                      <p className="font-body text-[11px] font-bold uppercase tracking-[0.12em] text-muted xl:sr-only">
                         Requested terms
                       </p>
                       <p className="mt-2 font-body text-sm font-bold text-primary xl:mt-0">
@@ -967,7 +967,7 @@ export default function HostTenanciesWorkspace({
                     </div>
 
                     <div className="rounded-lg bg-surface-soft p-3 xl:bg-transparent xl:p-0">
-                      <p className="font-body text-[10px] font-bold uppercase tracking-[0.12em] text-muted xl:sr-only">
+                      <p className="font-body text-[11px] font-bold uppercase tracking-[0.12em] text-muted xl:sr-only">
                         Payment summary
                       </p>
                       <p className="mt-2 font-display text-lg font-bold text-primary xl:mt-0">

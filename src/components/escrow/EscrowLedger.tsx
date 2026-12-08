@@ -29,6 +29,7 @@ import {
 } from "@/lib/escrow";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PhoneTabSelect } from "@/components/ui/phone-tab-select";
+import { PendingIconSwap } from "@/components/ui/pending-link";
 
 // === Types
 
@@ -287,7 +288,9 @@ export default function EscrowLedger({
         href={`/${role}/dashboard`}
         className="mb-5 inline-flex min-h-11 items-center gap-2 rounded-full px-1 pr-3 font-body text-sm font-bold text-muted transition-colors hover:text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-accent motion-reduce:transition-none"
       >
-        <ArrowLeft size={17} aria-hidden="true" />
+        <PendingIconSwap size={17}>
+          <ArrowLeft size={17} aria-hidden="true" />
+        </PendingIconSwap>
         Back to dashboard
       </Link>
       <header className="flex flex-col gap-5 border-b border-primary/15 pb-7 sm:flex-row sm:items-end sm:justify-between">
@@ -433,7 +436,7 @@ export default function EscrowLedger({
                     </p>
                   </div>
                   <div className="md:min-w-36 md:text-right">
-                    <p className="font-accent text-[0.68rem] font-bold uppercase tracking-[0.14em] text-muted">
+                    <p className="font-accent text-xs font-bold uppercase tracking-[0.14em] text-muted">
                       {entry.status === "RELEASING"
                         ? "Host payout"
                         : "Escrow amount"}
@@ -541,7 +544,7 @@ export default function EscrowLedger({
             <div className="mt-6 hidden overflow-x-auto border-y border-primary/15 lg:block">
               <table className="w-full border-collapse text-left">
                 <thead>
-                  <tr className="border-b border-primary/15 font-accent text-[0.68rem] font-bold uppercase tracking-[0.14em] text-muted">
+                  <tr className="border-b border-primary/15 font-accent text-xs font-bold uppercase tracking-[0.14em] text-muted">
                     <th scope="col" className="px-3 py-4">
                       Property and tenant
                     </th>
@@ -580,7 +583,7 @@ export default function EscrowLedger({
                         </p>
                         {entry.reference ? (
                           <p
-                            className="mt-1 max-w-64 truncate font-mono text-[0.68rem] text-muted"
+                            className="mt-1 max-w-64 truncate font-mono text-xs text-muted"
                             title={entry.reference}
                           >
                             Ref {entry.reference}
@@ -653,7 +656,7 @@ export default function EscrowLedger({
                   </div>
                   <dl className="mt-5 grid grid-cols-2 gap-x-5 gap-y-4">
                     <div>
-                      <dt className="font-accent text-[0.68rem] font-bold uppercase tracking-[0.12em] text-muted">
+                      <dt className="font-accent text-xs font-bold uppercase tracking-[0.12em] text-muted">
                         Event date
                       </dt>
                       <dd className="mt-1 font-body text-sm text-primary">
@@ -661,7 +664,7 @@ export default function EscrowLedger({
                       </dd>
                     </div>
                     <div>
-                      <dt className="font-accent text-[0.68rem] font-bold uppercase tracking-[0.12em] text-muted">
+                      <dt className="font-accent text-xs font-bold uppercase tracking-[0.12em] text-muted">
                         Gross
                       </dt>
                       <dd className="mt-1 font-body text-sm font-bold text-primary">
@@ -669,7 +672,7 @@ export default function EscrowLedger({
                       </dd>
                     </div>
                     <div>
-                      <dt className="font-accent text-[0.68rem] font-bold uppercase tracking-[0.12em] text-muted">
+                      <dt className="font-accent text-xs font-bold uppercase tracking-[0.12em] text-muted">
                         Rello fee
                       </dt>
                       <dd className="mt-1 font-body text-sm text-primary">
@@ -677,7 +680,7 @@ export default function EscrowLedger({
                       </dd>
                     </div>
                     <div>
-                      <dt className="font-accent text-[0.68rem] font-bold uppercase tracking-[0.12em] text-muted">
+                      <dt className="font-accent text-xs font-bold uppercase tracking-[0.12em] text-muted">
                         Host payout
                       </dt>
                       <dd className="mt-1 font-body text-sm font-bold text-primary">
@@ -695,7 +698,7 @@ export default function EscrowLedger({
                     </p>
                   ) : null}
                   {entry.reference ? (
-                    <p className="mt-2 break-all font-mono text-[0.68rem] text-muted">
+                    <p className="mt-2 break-all font-mono text-xs text-muted">
                       Reference {entry.reference}
                     </p>
                   ) : null}

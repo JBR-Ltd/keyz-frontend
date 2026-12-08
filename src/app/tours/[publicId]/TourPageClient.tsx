@@ -13,6 +13,7 @@ import ShareDialog from "@/components/public/ShareDialog";
 import { getPublicTour } from "@/lib/api/tours";
 import { buildPublicShareUrl } from "@/lib/share";
 import type { PublicTour } from "@/lib/types/tour";
+import { PendingIconSwap } from "@/components/ui/pending-link";
 
 interface TourPageClientProps {
   publicId: string;
@@ -67,7 +68,9 @@ export default function TourPageClient({
           href={`/property/${publicId}`}
           className="inline-flex min-h-11 items-center gap-2 rounded-full bg-primary px-6 font-body text-sm font-bold text-white"
         >
-          <ArrowLeft size={15} />
+          <PendingIconSwap size={15}>
+            <ArrowLeft size={15} />
+          </PendingIconSwap>
           Back to listing
         </Link>
       </main>
@@ -105,7 +108,9 @@ export default function TourPageClient({
             aria-label="Back to listing"
             className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-primary/70 text-white backdrop-blur-md transition-colors hover:bg-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           >
-            <ArrowLeft size={17} aria-hidden="true" />
+            <PendingIconSwap size={17}>
+              <ArrowLeft size={17} aria-hidden="true" />
+            </PendingIconSwap>
           </Link>
         </div>
       </div>

@@ -21,6 +21,7 @@ import { getFloorsForProperty } from "@/lib/api/tours/floors";
 import { getRoomsForFloor } from "@/lib/api/tours/rooms";
 import { getStaircasesForFloor } from "@/lib/api/tours/staircases";
 import type { Floor, Room, Staircase } from "@/lib/types/tour";
+import { PendingIconSwap } from "@/components/ui/pending-link";
 
 interface HostFloorPlanPageProps {
   propertyId: number;
@@ -151,7 +152,9 @@ export default function HostFloorPlanPage({
             href={`/${role}/listings/${propertyId}/rooms`}
             className="inline-flex min-h-11 items-center gap-2 rounded-full border border-primary/20 px-5 font-body text-sm font-bold text-primary hover:border-accent"
           >
-            <ArrowLeft size={15} />
+            <PendingIconSwap size={15}>
+              <ArrowLeft size={15} />
+            </PendingIconSwap>
             Back to rooms
           </Link>
           <Link
@@ -172,7 +175,9 @@ export default function HostFloorPlanPage({
           href={`/${role}/listings/${propertyId}/rooms`}
           className="inline-flex items-center gap-2 font-body text-sm font-medium text-muted transition-colors hover:text-primary"
         >
-          <ArrowLeft size={15} aria-hidden="true" />
+          <PendingIconSwap size={15}>
+            <ArrowLeft size={15} aria-hidden="true" />
+          </PendingIconSwap>
           Back to rooms
         </Link>
 

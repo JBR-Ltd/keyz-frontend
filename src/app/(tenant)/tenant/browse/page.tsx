@@ -1550,7 +1550,7 @@ export default function TenantBrowsePage({
             <span className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-accent text-primary shadow-sm">
               <Search size={17} aria-hidden="true" />
               {mobileFilterCount > 0 ? (
-                <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 font-body text-[10px] font-bold text-white">
+                <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 font-body text-[11px] font-bold text-white">
                   {mobileFilterCount}
                 </span>
               ) : null}

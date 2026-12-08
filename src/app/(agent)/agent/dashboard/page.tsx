@@ -807,7 +807,7 @@ function UpcomingPanel({
           {items.map((activity) => (
             <li key={activity.id} className="flex gap-4">
               <div className="flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-lg bg-bg text-center shadow-sm">
-                <span className="font-body text-[10px] font-bold uppercase tracking-wide text-muted">
+                <span className="font-body text-[11px] font-bold uppercase tracking-wide text-muted">
                   {activity.date.split(" ")[1]}
                 </span>
                 <span className="font-display text-lg font-bold leading-none text-primary">
