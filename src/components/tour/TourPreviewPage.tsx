@@ -15,6 +15,7 @@ import { ArrowLeft, Eye, Loader2, Wand2 } from "lucide-react";
 import TourShell from "@/components/tour/TourShell";
 import { getTourPreview } from "@/lib/api/tours";
 import type { PublicTour } from "@/lib/types/tour";
+import { PendingIconSwap } from "@/components/ui/pending-link";
 
 interface TourPreviewPageProps {
   propertyId: number;
@@ -74,7 +75,9 @@ export default function TourPreviewPage({
             href={listingHref}
             className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/20 bg-white/5 px-5 font-body text-sm font-bold text-white/90 transition-colors hover:border-sky-300 hover:bg-sky-500/10"
           >
-            <ArrowLeft size={15} aria-hidden="true" />
+            <PendingIconSwap size={15}>
+              <ArrowLeft size={15} aria-hidden="true" />
+            </PendingIconSwap>
             Back to listing
           </Link>
           <Link
@@ -125,7 +128,9 @@ export default function TourPreviewPage({
               href={listingHref}
               className="inline-flex h-9 items-center gap-1.5 rounded-full border border-white/20 bg-[#0a1622]/90 px-3 font-body text-[11px] font-bold text-white/90 transition-colors hover:border-sky-300 hover:bg-sky-500/15 sm:h-10 sm:gap-2 sm:px-4 sm:text-xs"
             >
-              <ArrowLeft size={14} aria-hidden="true" />
+              <PendingIconSwap size={14}>
+                <ArrowLeft size={14} aria-hidden="true" />
+              </PendingIconSwap>
               Listing
             </Link>
           </div>

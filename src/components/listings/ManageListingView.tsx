@@ -75,6 +75,7 @@ import {
 import type { TourSummary } from "@/lib/types/tour";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PhoneTabSelect } from "@/components/ui/phone-tab-select";
+import { PendingIconSwap } from "@/components/ui/pending-link";
 
 interface ManageListingViewProps {
   propertyId: string;
@@ -633,7 +634,9 @@ export default function ManageListingView({
             href={`/${role}/saved-listings`}
             className="inline-flex min-h-11 items-center gap-2 font-body text-sm font-medium text-muted hover:text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           >
-            <ArrowLeft size={16} aria-hidden="true" />
+            <PendingIconSwap size={16}>
+              <ArrowLeft size={16} aria-hidden="true" />
+            </PendingIconSwap>
             Back to listings
           </Link>
           <section className="flex min-h-[28rem] flex-col items-center justify-center text-center">
@@ -688,7 +691,9 @@ export default function ManageListingView({
           href={`/${role}/saved-listings`}
           className="inline-flex min-h-11 items-center gap-2 font-body text-sm font-medium text-muted hover:text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
         >
-          <ArrowLeft size={16} aria-hidden="true" />
+          <PendingIconSwap size={16}>
+            <ArrowLeft size={16} aria-hidden="true" />
+          </PendingIconSwap>
           Back to listings
         </Link>
 
@@ -1486,7 +1491,9 @@ function ManagementPageSkeleton({
           href={`/${role}/saved-listings`}
           className="inline-flex min-h-11 items-center gap-2 font-body text-sm font-medium text-muted hover:text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
         >
-          <ArrowLeft size={16} aria-hidden="true" />
+          <PendingIconSwap size={16}>
+            <ArrowLeft size={16} aria-hidden="true" />
+          </PendingIconSwap>
           Back to listings
         </Link>
         <div

@@ -9,7 +9,7 @@
   --color-primary-dark: #04344c;
   --color-primary-soft: #04344c;
   --color-accent: #c9913a;
-  --color-accent-alt: #b57e2e;
+  --color-accent-alt: #946726;
   --color-bg: #fafaf8;
   --color-surface: #04344c;
   --color-surface-soft: #faf8f5;
@@ -27,7 +27,7 @@
 @theme {
   --color-primary: #04344c;
   --color-accent: #c9913a;
-  --color-accent-alt: #b57e2e;
+  --color-accent-alt: #946726;
   --color-bg: #fafaf8;
   --color-surface: #04344c;
   --color-surface-soft: #faf8f5;
@@ -42,6 +42,8 @@
 
   html {
     scroll-behavior: smooth;
+    /* Phones flash a grey-blue box on every tap; the app's own hover and focus states replace it */
+    -webkit-tap-highlight-color: transparent;
   }
 
   body {

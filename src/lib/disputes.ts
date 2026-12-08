@@ -17,6 +17,8 @@ export type DisputeStatus =
 
 export interface Dispute {
   bookingId: number;
+  /** What people quote, such as RLO-DSP-7KQ2-M9XD. Never show the id. */
+  reference?: string | null;
   createdAt: string | null;
   detail: string | null;
   evidenceUrls: string[];

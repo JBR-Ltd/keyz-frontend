@@ -410,7 +410,7 @@ export default function AdminRiskPage(): ReactElement {
                       {flag.userName ?? "Unknown"}
                       {flag.userEmail ? ` · ${flag.userEmail}` : ""}
                       {flag.propertyTitle ? ` · ${flag.propertyTitle}` : ""}
-                      {flag.bookingId ? ` · booking ${flag.bookingId}` : ""}
+                      {flag.bookingReference ? ` · ${flag.bookingReference}` : ""}
                     </p>
                     {flag.userId !== null ? (
                       <button

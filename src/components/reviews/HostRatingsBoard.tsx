@@ -187,7 +187,7 @@ export default function HostRatingsBoard(): ReactElement {
     <main className="min-h-screen overflow-x-hidden px-5 py-10 sm:px-8 lg:px-10 lg:py-14 xl:px-14">
       <section className="grid gap-6 xl:grid-cols-[25rem_1fr]">
         <aside className="rounded-lg bg-[var(--color-bg)] p-6 text-primary shadow-sm sm:p-8">
-          <p className="font-accent text-xs font-bold uppercase tracking-[0.3em] text-accent">
+          <p className="font-accent text-xs font-bold uppercase tracking-[0.3em] text-accent-alt">
             Host reputation
           </p>
           <div className="mt-8 flex items-end gap-4">

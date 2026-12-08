@@ -42,7 +42,7 @@ export default function SettingsAccountCard(): ReactElement {
           {user.identityVerified ? (
             <VerifiedBadge size="sm" />
           ) : (
-            <span className="inline-flex rounded-sm bg-surface-soft px-2 py-1 font-body text-[0.68rem] font-bold text-muted">
+            <span className="inline-flex rounded-sm bg-surface-soft px-2 py-1 font-body text-xs font-bold text-muted">
               Not verified yet
             </span>
           )}

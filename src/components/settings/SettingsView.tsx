@@ -14,6 +14,7 @@ import PrivacySection from "@/components/settings/sections/PrivacySection";
 import ProfileSection from "@/components/settings/sections/ProfileSection";
 import SecuritySection from "@/components/settings/sections/SecuritySection";
 import type { SettingsSectionId } from "@/components/settings/types";
+import { PendingIconSwap } from "@/components/ui/pending-link";
 
 interface SettingsViewProps {
   activeSection?: SettingsSectionId;
@@ -83,7 +84,9 @@ export default function SettingsView({
               href={pathname}
               className="-ml-2 inline-flex min-h-11 items-center gap-1 rounded-full px-2 font-body text-sm font-bold text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
             >
-              <ChevronLeft size={20} aria-hidden="true" />
+              <PendingIconSwap size={20}>
+                <ChevronLeft size={20} aria-hidden="true" />
+              </PendingIconSwap>
               Settings
             </Link>
             <h1 className="mt-1 font-display text-3xl font-bold leading-tight text-primary">

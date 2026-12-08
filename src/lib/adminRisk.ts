@@ -15,6 +15,8 @@ export type RiskSeverity = "HIGH" | "LOW" | "MEDIUM";
 export interface RiskFlag {
   amount: number | null;
   bookingId: number | null;
+  /** The booking's agreement reference; the id is never shown. */
+  bookingReference?: string | null;
   createdAt: string | null;
   detail: string | null;
   escrowId: number | null;
