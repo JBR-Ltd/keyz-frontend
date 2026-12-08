@@ -117,6 +117,49 @@ async function thread(
   };
 }
 
+// === For visitors without an account
+
+export type ContactTopic =
+  | "GENERAL"
+  | "LISTING"
+  | "PAYMENTS"
+  | "ACCOUNT"
+  | "PROBLEM";
+
+export interface ContactMessage {
+  name: string;
+  email: string;
+  topic: ContactTopic;
+  message: string;
+  /** The hidden field only bots fill in. */
+  website: string;
+}
+
+/** Returns the reference the visitor quotes if they write again. */
+export async function sendContactMessage(
+  contact: ContactMessage,
+): Promise<SupportResult<string | null>> {
+  const result = await call(
+    "/api/contact",
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(contact),
+    },
+    "Your message could not be sent.",
+  );
+
+  return {
+    data:
+      result.ok &&
+      isRecord(result.data) &&
+      typeof result.data.reference === "string"
+        ? result.data.reference
+        : null,
+    message: result.message,
+  };
+}
+
 // === For the person
 
 export async function getMySupportTickets(): Promise<
