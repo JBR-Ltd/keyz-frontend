@@ -1286,3 +1286,63 @@ Existing rental catalogue and saved-search contracts remain unchanged.
 - Removed artificial sitemap modification dates, added public hosts, and kept sitemap entries limited to canonical production destinations.
 - Redirected duplicate marketing paths and added no-index metadata to authentication, portal, and standalone tour routes.
 - Documented the required production and staging environment values plus the post-deployment Search Console and Bing verification steps.
+
+## Mobile back navigation feedback
+
+### What was there before
+
+- Shared back controls replaced their arrow or label with `Loading…` while the destination route loaded.
+- The compact property-page control exposed live mobile latency inside a button too small for the loading copy.
+- Back destinations were resolved only after a tap, so Next.js could not warm the safe internal route beforehand.
+
+### How it was fixed
+
+- Kept back-control content stable while navigation is pending and retained disabled and busy states to prevent repeated actions.
+- Preserved explicit pending copy for flows that intentionally provide it, such as leaving the tour editor.
+- Added a read-only destination resolver so safe internal routes, saved queries, and role fallbacks can be prefetched without consuming navigation history.
+
+## Public sharing experience
+
+### What was there before
+
+- Property sharing opened the native device sheet when available and otherwise copied the current browser URL without showing what would be shared.
+- Public tours and host profiles had no visible sharing action.
+- Tour pages did not provide their own property-backed social metadata.
+
+### How it was fixed
+
+- Added one adaptive Rello share surface with a mobile bottom sheet, desktop dialog, real preview content, direct sharing channels, and an optional native share action.
+- Built links from canonical public paths and the configured deployment origin so query strings, hashes, and compatibility identifiers are not shared.
+- Added the shared experience to properties, virtual tours, and public host profiles without authentication requirements.
+- Added property-backed Open Graph and Twitter metadata to public virtual tours while preserving the existing crawl rules.
+
+## Mobile listing creation flow
+
+### What was there before
+
+- The mobile listing footer stayed over the form and obscured active fields, validation messages, photos, and review content.
+- The full page introduction repeated on every step, leaving little room for the current task above the fold.
+- Amenities and review details produced unnecessarily long pages, while narrow action labels wrapped at 320px.
+- Photo controls used undersized touch targets and the verification step offered two competing ways to continue.
+
+### How it was fixed
+
+- Replaced the attached footer on phones with a compact inset action bar that respects safe areas and reserves matching page space.
+- Kept the complete introduction on the first step and switched later steps to a focused step header with managed focus.
+- Compacted amenities and review details while preserving every field, edit path, preview, and validation rule.
+- Added mobile-specific photo guidance, larger photo controls, and one clear Continue action for optional property verification.
+
+## Tenant selfie liveness enforcement
+
+### What was there before
+
+- Tenants could capture a selfie in the identity journey, but the final tenant submission verified only NIN and BVN.
+- The flow then displayed completion without calling the existing selfie liveness and face-match endpoint.
+- Returning tenants with only the selfie outstanding could be sent directly to Review.
+
+### How it was fixed
+
+- Required a ready selfie before tenant identity submission can complete.
+- Submitted NIN and BVN first, then verified the captured selfie through the existing Dojah selfie endpoint.
+- Preserved successful number checks when liveness fails and returned the tenant to the selfie step for a focused retry.
+- Kept tenant verification incomplete until the server-backed SELFIE check is complete.

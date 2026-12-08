@@ -87,9 +87,11 @@ export default function AdminBookingsPage(): ReactElement {
                 <StatusBadge tone={STATUS_TONES[booking.status]}>
                   {STATUS_LABELS[booking.status]}
                 </StatusBadge>
-                <span className="font-body text-xs text-muted">
-                  #{booking.id}
-                </span>
+                {booking.reference ? (
+                  <span className="font-mono text-xs text-muted">
+                    {booking.reference}
+                  </span>
+                ) : null}
               </div>
               <h2 className="mt-3 font-body text-lg font-bold text-primary">
                 {booking.propertyTitle}

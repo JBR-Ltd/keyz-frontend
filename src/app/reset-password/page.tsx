@@ -79,7 +79,7 @@ function ResetPasswordForm() {
     <AuthSplitLayout
       leftContent={
         <div className="max-w-lg">
-          <p className="font-accent text-xs font-bold uppercase tracking-[0.3em] text-accent">
+          <p className="font-accent text-xs font-bold uppercase tracking-[0.3em] text-accent-alt">
             Secure recovery
           </p>
           <h2 className="mt-5 font-display text-5xl font-bold leading-tight text-white">

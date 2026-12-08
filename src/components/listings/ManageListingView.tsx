@@ -74,6 +74,8 @@ import {
 } from "@/lib/propertyVerification";
 import type { TourSummary } from "@/lib/types/tour";
 import { EmptyState } from "@/components/ui/empty-state";
+import { PhoneTabSelect } from "@/components/ui/phone-tab-select";
+import { PendingIconSwap } from "@/components/ui/pending-link";
 
 interface ManageListingViewProps {
   propertyId: string;
@@ -632,7 +634,9 @@ export default function ManageListingView({
             href={`/${role}/saved-listings`}
             className="inline-flex min-h-11 items-center gap-2 font-body text-sm font-medium text-muted hover:text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           >
-            <ArrowLeft size={16} aria-hidden="true" />
+            <PendingIconSwap size={16}>
+              <ArrowLeft size={16} aria-hidden="true" />
+            </PendingIconSwap>
             Back to listings
           </Link>
           <section className="flex min-h-[28rem] flex-col items-center justify-center text-center">
@@ -687,7 +691,9 @@ export default function ManageListingView({
           href={`/${role}/saved-listings`}
           className="inline-flex min-h-11 items-center gap-2 font-body text-sm font-medium text-muted hover:text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
         >
-          <ArrowLeft size={16} aria-hidden="true" />
+          <PendingIconSwap size={16}>
+            <ArrowLeft size={16} aria-hidden="true" />
+          </PendingIconSwap>
           Back to listings
         </Link>
 
@@ -780,10 +786,20 @@ export default function ManageListingView({
           </div>
         </header>
 
+        <PhoneTabSelect
+          ariaLabel="Listing management sections"
+          value={activeSection}
+          options={MANAGEMENT_TABS.map((tab) => ({
+            value: tab.id,
+            label: tab.label,
+          }))}
+          onChange={activateSection}
+          className="border-y border-border py-3"
+        />
         <div
           role="tablist"
           aria-label="Listing management sections"
-          className="flex gap-1 overflow-x-auto border-y border-border py-2"
+          className="hidden gap-1 overflow-x-auto border-y border-border py-2 sm:flex"
         >
           {MANAGEMENT_TABS.map((tab, index) => {
             const active = activeSection === tab.id;
@@ -985,7 +1001,7 @@ function UnitsPanel({
   if (status === "idle" || status === "loading") {
     return (
       <div
-        className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3"
+        className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3"
         aria-label="Loading units"
       >
         {[0, 1, 2].map((item) => (
@@ -1031,7 +1047,7 @@ function UnitsPanel({
   }
 
   return (
-    <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+    <ul className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
       {units.map((unit) => {
         const occupied = unit.status === "OCCUPIED";
         const available = unit.status === "AVAILABLE";
@@ -1175,7 +1191,7 @@ function BlockedDatesPanel({
 
       {status === "idle" || status === "loading" ? (
         <div
-          className="mt-6 grid gap-4 sm:grid-cols-2"
+          className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2"
           aria-label="Loading blocked dates"
         >
           <Skeleton className="h-24 w-full" />
@@ -1197,7 +1213,7 @@ function BlockedDatesPanel({
       ) : null}
 
       {status === "ready" ? (
-        <div className="mt-6 grid gap-8 sm:grid-cols-2">
+        <div className="mt-6 grid grid-cols-1 gap-8 sm:grid-cols-2">
           <DateRangeList
             title="Blocked by you"
             emptyMessage="You have not blocked any dates."
@@ -1364,7 +1380,7 @@ function PhotosPanel({
 
       {status === "idle" || status === "loading" ? (
         <div
-          className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3"
+          className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3"
           aria-label="Loading photos"
         >
           {[0, 1, 2].map((item) => (
@@ -1397,7 +1413,7 @@ function PhotosPanel({
       ) : null}
 
       {status === "ready" && photos.length > 0 ? (
-        <ul className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {photos.map((photo) => (
             <li
               key={photo.id}
@@ -1475,7 +1491,9 @@ function ManagementPageSkeleton({
           href={`/${role}/saved-listings`}
           className="inline-flex min-h-11 items-center gap-2 font-body text-sm font-medium text-muted hover:text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
         >
-          <ArrowLeft size={16} aria-hidden="true" />
+          <PendingIconSwap size={16}>
+            <ArrowLeft size={16} aria-hidden="true" />
+          </PendingIconSwap>
           Back to listings
         </Link>
         <div
@@ -1502,7 +1520,7 @@ function ManagementPageSkeleton({
         <div className="pt-8" aria-hidden="true">
           <Skeleton className="h-8 w-40" />
           <Skeleton className="mt-3 h-4 w-96 max-w-full" />
-          <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {[0, 1, 2].map((item) => (
               <Skeleton key={item} className="h-24 w-full" />
             ))}

@@ -11,6 +11,7 @@ import {
   getUnreadCount,
   type ChatThread as ChatThreadSummary,
 } from "@/lib/chat/chatClient";
+import { millisecondsSince, parseServerTime } from "@/lib/serverTime";
 import { getInitials } from "@/lib/utils";
 import { EmptyState } from "@/components/ui/empty-state";
 
@@ -22,20 +23,31 @@ function toDisplayRole(role: string): ChatPartyRole {
 }
 
 function formatRelativeTimestamp(value: string): string {
-  const diffMs = Date.now() - new Date(value).getTime();
-  const diffMinutes = Math.max(1, Math.round(diffMs / 60000));
+  const diffMs = millisecondsSince(value);
+
+  if (Number.isNaN(diffMs)) {
+    return "";
+  }
+
+  // Rounding reported a 90 second old message as "2m" and a 36 hour old one as
+  // "2d". Elapsed time is counted, not rounded to the nearest unit.
+  const diffMinutes = Math.floor(diffMs / 60000);
+
+  if (diffMinutes < 1) {
+    return "now";
+  }
 
   if (diffMinutes < 60) {
     return `${diffMinutes}m`;
   }
 
-  const diffHours = Math.round(diffMinutes / 60);
+  const diffHours = Math.floor(diffMinutes / 60);
 
   if (diffHours < 24) {
     return `${diffHours}h`;
   }
 
-  const diffDays = Math.round(diffHours / 24);
+  const diffDays = Math.floor(diffHours / 24);
 
   if (diffDays < 7) {
     return `${diffDays}d`;
@@ -44,7 +56,7 @@ function formatRelativeTimestamp(value: string): string {
   return new Intl.DateTimeFormat("en-NG", {
     month: "short",
     day: "numeric",
-  }).format(new Date(value));
+  }).format(parseServerTime(value));
 }
 
 /**
@@ -174,7 +186,8 @@ export default function MessagesDropdown(): ReactElement {
       {isOpen ? (
         <div
           ref={panelRef}
-          className="absolute right-0 top-12 z-[110] isolate w-80 max-w-[calc(100vw-2rem)] overflow-hidden rounded-xl bg-bg shadow-xl"
+          // On phones the icon sits near the right edge, so a panel hung from it ran off the left side
+          className="fixed inset-x-4 top-[5.25rem] z-[110] isolate overflow-hidden rounded-xl bg-bg shadow-xl sm:absolute sm:inset-x-auto sm:right-0 sm:top-12 sm:w-80"
           role="menu"
           aria-label="Messages"
         >
@@ -216,7 +229,7 @@ export default function MessagesDropdown(): ReactElement {
                       <span className="truncate font-body text-sm font-bold text-primary">
                         {conversation.otherUserName}
                       </span>
-                      <span className="shrink-0 rounded-full bg-primary/10 px-2 py-0.5 font-body text-[10px] font-bold text-primary">
+                      <span className="shrink-0 rounded-full bg-primary/10 px-2 py-0.5 font-body text-[11px] font-bold text-primary">
                         {toDisplayRole(conversation.otherUserRole)}
                       </span>
                     </span>
@@ -248,6 +261,7 @@ export default function MessagesDropdown(): ReactElement {
           activeConversation ? String(activeConversation.otherUserId) : null
         }
         otherUserId={activeConversation?.otherUserId ?? null}
+        propertyId={activeConversation?.propertyId ?? undefined}
         otherPartyName={activeConversation?.otherUserName ?? ""}
         otherPartyAvatarUrl={activeConversation?.otherUserAvatarUrl}
         otherPartyRole={toDisplayRole(

@@ -11,6 +11,7 @@ import {
   LoaderCircle,
   LogOut,
   Menu,
+  MessageCircle,
   Search,
   Settings,
   IdCard,
@@ -33,6 +34,7 @@ import relloLogoMark from "../../../public/rello-logo-cropped.svg";
 const TENANT_NAV_ITEMS = [
   { label: "Browse", href: "/browse", icon: Search },
   { label: "My Home", href: "/tenant/bookings", icon: House },
+  { label: "Messages", href: "/tenant/messages", icon: MessageCircle },
 ];
 
 const TENANT_ACCOUNT_ITEMS = [
@@ -133,7 +135,7 @@ function TenantLogo(): ReactElement {
         <span className="block font-display text-2xl font-bold leading-none text-primary">
           Rello
         </span>
-        <span className="mt-1 block whitespace-nowrap font-body text-[10px] font-medium uppercase tracking-[0.18em] text-muted">
+        <span className="mt-1 block whitespace-nowrap font-body text-[11px] font-medium uppercase tracking-[0.18em] text-muted">
           Tenant portal
         </span>
       </span>

@@ -64,7 +64,7 @@ function AgentLogo(): ReactElement {
         <span className="block font-display text-2xl font-bold leading-none text-primary">
           Rello
         </span>
-        <span className="mt-1 block whitespace-nowrap font-body text-[10px] font-medium uppercase tracking-[0.18em] text-muted">
+        <span className="mt-1 block whitespace-nowrap font-body text-[11px] font-medium uppercase tracking-[0.18em] text-muted">
           Agent portal
         </span>
       </span>

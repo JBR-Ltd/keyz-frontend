@@ -29,6 +29,8 @@ export interface PartySummary {
 
 export interface Booking {
   createdAt: string | null;
+  /** The agreement reference people quote, such as RLO-TA-7KQ2-M9XD. Never show the id. */
+  reference?: string | null;
   bookingKind?: BookingKind;
   endDate: string | null;
   host: PartySummary | null;

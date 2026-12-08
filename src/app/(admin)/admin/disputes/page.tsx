@@ -105,7 +105,11 @@ export default function AdminDisputesPage(): ReactElement {
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-3">
-                    <StatusBadge tone="primary">DSP-{dispute.id}</StatusBadge>
+                    {dispute.reference ? (
+                      <StatusBadge tone="primary">
+                        {dispute.reference}
+                      </StatusBadge>
+                    ) : null}
                     <StatusBadge
                       tone={
                         dispute.status === "UNDER_REVIEW" ? "accent" : "neutral"

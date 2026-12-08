@@ -23,7 +23,6 @@ const MARKETPLACE_LINKS = [
 
 const COMPANY_LINKS = [
   { label: "How it works", href: "/#how-it-works" },
-  { label: "Waitlist", href: "/waitlist" },
   { label: "Policies", href: "/policies" },
 ];
 
@@ -87,7 +86,7 @@ export default function Footer({ cityLinks = [] }: FooterProps): ReactElement {
                 <span className="block font-display text-2xl font-bold leading-none">
                   Rello
                 </span>
-                <span className="mt-1 block font-body text-[10px] font-medium uppercase tracking-[0.18em] text-white/55">
+                <span className="mt-1 block font-body text-[11px] font-medium uppercase tracking-[0.18em] text-white/55">
                   Find a home
                 </span>
               </span>

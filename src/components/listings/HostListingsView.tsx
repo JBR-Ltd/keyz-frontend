@@ -41,6 +41,7 @@ import { deleteDraft } from "@/lib/propertyDrafts";
 import { propertyPath } from "@/lib/publicIds";
 import { useToast } from "@/components/ui/toast";
 import { EmptyState } from "@/components/ui/empty-state";
+import { PhoneTabSelect } from "@/components/ui/phone-tab-select";
 
 interface HostListingsViewProps {
   role: HostListingRole;
@@ -478,7 +479,16 @@ export default function HostListingsView({
             aria-label="Filter listings"
             className="mb-7 flex flex-col gap-4 border-y border-border py-4 lg:flex-row lg:items-center lg:justify-between"
           >
-            <div className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-1 lg:pb-0">
+            <PhoneTabSelect
+              ariaLabel="Filter listings"
+              value={activeFilter}
+              options={FILTERS.map((filter) => ({
+                value: filter.id,
+                label: `${filter.label} (${filterCounts[filter.id]})`,
+              }))}
+              onChange={setActiveFilter}
+            />
+            <div className="-mx-1 hidden gap-1 overflow-x-auto px-1 pb-1 sm:flex lg:pb-0">
               {FILTERS.map((filter) => (
                 <button
                   key={filter.id}
@@ -554,7 +564,7 @@ export default function HostListingsView({
 
         {loading ? (
           <section
-            className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3"
+            className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3"
             aria-label="Loading listings"
             aria-busy="true"
           >
@@ -608,7 +618,7 @@ export default function HostListingsView({
           />
         ) : (
           <section
-            className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3"
+            className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3"
             aria-label="Your listings"
           >
             {visibleListings.map((listing) => {
@@ -734,7 +744,9 @@ export default function HostListingsView({
                   <div className="flex min-h-16 flex-wrap items-center gap-2 border-t border-border px-4 py-2.5">
                     <Link
                       href={primaryAction.href}
-                      className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full bg-primary px-4 font-body text-xs font-bold text-white transition-colors hover:bg-primary/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                      // grow, not flex-1: a zero basis lets the pill shrink under its
+                      // own label, which is how "Manage listing" ended up on two lines
+                      className="inline-flex min-h-11 grow items-center justify-center gap-2 whitespace-nowrap rounded-full bg-primary px-4 font-body text-xs font-bold text-white transition-colors hover:bg-primary/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                     >
                       {primaryAction.label}
                       <ArrowRight size={15} aria-hidden="true" />
@@ -743,7 +755,7 @@ export default function HostListingsView({
                     {listing.reviewStatus === "LIVE" ? (
                       <Link
                         href={propertyPath(listing)}
-                        className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-primary/15 px-4 font-body text-xs font-bold text-primary transition-colors hover:border-accent hover:bg-surface-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                        className="inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-full border border-primary/15 px-4 font-body text-xs font-bold text-primary transition-colors hover:border-accent hover:bg-surface-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                       >
                         <Eye size={18} aria-hidden="true" />
                         View live listing
