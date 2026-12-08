@@ -7,8 +7,8 @@ import { useAuthentication } from "@/components/auth/AuthProvider";
 
 export default function PolicyFeedback(): ReactElement {
   const role = useAuthentication().user?.role ?? null;
-  // Every role has its own support inbox; signed out visitors sign in first
-  const href = role ? `/${role.toLowerCase()}/support` : "/login";
+  // Every role has its own support inbox; signed out visitors use the contact page
+  const href = role ? `/${role.toLowerCase()}/support` : "/contact";
 
   return (
     <aside className="mt-12 flex flex-col gap-4 rounded-2xl bg-surface-soft p-6 sm:flex-row sm:items-center sm:justify-between">
