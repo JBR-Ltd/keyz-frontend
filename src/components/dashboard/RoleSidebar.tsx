@@ -159,18 +159,18 @@ function RoleLogoButton({
       }
     >
       <span
-        className={`flex shrink-0 items-center justify-center overflow-hidden rounded-lg bg-primary ${
+        className={`flex shrink-0 items-center justify-center overflow-hidden rounded-xl bg-primary ${
           isCollapsed ? "h-10 w-10" : "h-11 w-11"
         }`}
       >
         <Image
           src={relloLogoMark}
-          width={31}
-          height={36}
+          width={24}
+          height={28}
           alt=""
           aria-hidden="true"
           className={
-            isCollapsed ? "h-8 w-8 object-contain" : "h-9 w-9 object-contain"
+            isCollapsed ? "h-6 w-6 object-contain" : "h-7 w-7 object-contain"
           }
           priority
         />
@@ -198,14 +198,14 @@ function RoleLogoLink({ dashboardHref, roleLabel }: RoleLogoLinkProps) {
       className="flex items-center gap-3 rounded-lg p-2 transition-all duration-200 ease-in-out hover:bg-primary/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
       aria-label={`Rello ${roleLabel} dashboard`}
     >
-      <span className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-primary">
+      <span className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-primary">
         <Image
           src={relloLogoMark}
-          width={31}
-          height={36}
+          width={24}
+          height={28}
           alt=""
           aria-hidden="true"
-          className="h-9 w-9 object-contain"
+          className="h-7 w-7 object-contain"
           priority
         />
       </span>
