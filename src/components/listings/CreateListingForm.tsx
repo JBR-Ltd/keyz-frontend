@@ -47,6 +47,10 @@ import {
   type RentalMode,
 } from "@/lib/hostListings";
 import { deleteDraft } from "@/lib/propertyDrafts";
+import {
+  type LocationAccess,
+  useLocationAccess,
+} from "@/hooks/useLocationAccess";
 import { LISTING_AMENITIES } from "@/lib/listingAmenities";
 import type { PropertyListingStatus } from "@/lib/propertyDetails";
 import {
@@ -182,6 +186,32 @@ const LISTING_STEPS: ListingStepOption[] = [
   { id: "verify", label: "Verification" },
   { id: "review", label: "Review" },
 ];
+
+const LOCATION_GATE_COPY: Record<
+  Exclude<LocationAccess, "granted">,
+  { body: string; title: string }
+> = {
+  checking: {
+    title: "Checking your location",
+    body: "Choose Allow when your browser asks. Rello uses your location to confirm the photo is taken at the property.",
+  },
+  prompt: {
+    title: "Allow location to continue",
+    body: "Rello uses your location to confirm the photo is taken at the property. Tap the button, then choose Allow.",
+  },
+  denied: {
+    title: "Location is blocked for Rello",
+    body: "On iPhone: Settings, Privacy & Security, Location Services, then set your browser to While Using the App. On Android: tap the icon next to the web address, then Permissions, Location, Allow. Then tap Try again.",
+  },
+  unavailable: {
+    title: "Your location could not be found",
+    body: "Turn on location on your phone, move near a window or outside, then tap Try again.",
+  },
+  unsupported: {
+    title: "This browser cannot share location",
+    body: "Open Rello in Safari or Chrome to take the photo.",
+  },
+};
 
 const INITIAL_VALUES: ListingFormValues = {
   title: "",
@@ -580,6 +610,14 @@ export default function CreateListingForm({
   const hasRenderedStep = useRef(false);
   // isSubmitting only lands on the next render, so two quick taps both got past it
   const submitLock = useRef(false);
+  // Saves run one after another: a save that started before the previous one returned
+  // its draft id would create a second draft
+  const saveChain = useRef<Promise<void>>(Promise.resolve());
+  const draftIdRef = useRef<string | null>(null);
+  const valuesRef = useRef(values);
+  const photosRef = useRef(photos);
+  const { access: locationAccess, requestAccess: requestLocation } =
+    useLocationAccess(listingStep === "verify");
   // Rentals only for now, for landlords and agents alike. Sale reopens with the backend flag.
   const listingType: PropertyListingStatus = "FOR_RENT";
   const priceLabel = PRICE_LABELS[values.rentalMode];
@@ -591,6 +629,12 @@ export default function CreateListingForm({
   const showGuidedSummary = listingStepIndex >= 3;
   const coverPhoto = photos[0];
   const canDeleteDraft = draftId !== null && isDraftId(draftId);
+
+  useEffect(() => {
+    valuesRef.current = values;
+    photosRef.current = photos;
+    draftIdRef.current = draftId;
+  }, [values, photos, draftId]);
 
   useEffect(() => {
     if (role !== "agent") {
@@ -907,53 +951,59 @@ export default function CreateListingForm({
     </>
   );
 
-  const buildListingInput = (): HostListingInput => ({
-    id: draftId ?? undefined,
-    ownerRole: role,
-    listingType,
-    title: values.title.trim(),
-    description: values.description.trim(),
-    price: Number(values.price) || 0,
-    city: values.city,
-    area: values.area.trim(),
-    address: values.address.trim(),
-    bedrooms: values.bedrooms,
-    bathrooms: values.bathrooms,
-    squareFootage: values.squareFootage
-      ? Number(values.squareFootage)
-      : undefined,
-    amenities: values.amenities,
-    rentalMode: values.rentalMode,
-    minimumNights:
-      values.rentalMode === "SHORT_STAY"
-        ? Math.max(Number(values.minimumNights) || 1, 1)
+  const buildListingInput = (): HostListingInput => {
+    const current = valuesRef.current;
+
+    return {
+      id: draftIdRef.current ?? undefined,
+      ownerRole: role,
+      listingType,
+      title: current.title.trim(),
+      description: current.description.trim(),
+      price: Number(current.price) || 0,
+      city: current.city,
+      area: current.area.trim(),
+      address: current.address.trim(),
+      bedrooms: current.bedrooms,
+      bathrooms: current.bathrooms,
+      squareFootage: current.squareFootage
+        ? Number(current.squareFootage)
         : undefined,
-    maximumGuests:
-      values.rentalMode === "SHORT_STAY" && values.maximumGuests
-        ? Math.min(Math.max(Number(values.maximumGuests) || 1, 1), 50)
+      amenities: current.amenities,
+      rentalMode: current.rentalMode,
+      minimumNights:
+        current.rentalMode === "SHORT_STAY"
+          ? Math.max(Number(current.minimumNights) || 1, 1)
+          : undefined,
+      maximumGuests:
+        current.rentalMode === "SHORT_STAY" && current.maximumGuests
+          ? Math.min(Math.max(Number(current.maximumGuests) || 1, 1), 50)
+          : undefined,
+      securityDeposit: current.securityDeposit
+        ? Math.max(Number(current.securityDeposit) || 0, 0)
         : undefined,
-    securityDeposit: values.securityDeposit
-      ? Math.max(Number(values.securityDeposit) || 0, 0)
-      : undefined,
-    instalmentsAllowed:
-      values.rentalMode === "ANNUAL" ? values.instalmentsAllowed : undefined,
-    maxInstalments:
-      values.rentalMode === "ANNUAL" && values.instalmentsAllowed
-        ? Number(values.maxInstalments)
-        : undefined,
-    cleaningFee:
-      values.rentalMode === "SHORT_STAY"
-        ? Math.max(Number(values.cleaningFee) || 0, 0)
-        : undefined,
-    unitCount: values.unitCount,
-    mandateId: values.mandateId ? Number(values.mandateId) : undefined,
-    photos: photos.map((photo) => ({
-      id: photo.id,
-      dataUrl: photo.dataUrl,
-      name: photo.name,
-      type: photo.type,
-    })),
-  });
+      instalmentsAllowed:
+        current.rentalMode === "ANNUAL"
+          ? current.instalmentsAllowed
+          : undefined,
+      maxInstalments:
+        current.rentalMode === "ANNUAL" && current.instalmentsAllowed
+          ? Number(current.maxInstalments)
+          : undefined,
+      cleaningFee:
+        current.rentalMode === "SHORT_STAY"
+          ? Math.max(Number(current.cleaningFee) || 0, 0)
+          : undefined,
+      unitCount: current.unitCount,
+      mandateId: current.mandateId ? Number(current.mandateId) : undefined,
+      photos: photosRef.current.map((photo) => ({
+        id: photo.id,
+        dataUrl: photo.dataUrl,
+        name: photo.name,
+        type: photo.type,
+      })),
+    };
+  };
 
   const addFiles = async (files: File[]): Promise<void> => {
     const remainingSlots = Math.max(20 - photos.length, 0);
@@ -1157,6 +1207,11 @@ export default function CreateListingForm({
         Math.max(current, listingStepIndex + 1),
       );
       moveToListingStep(nextStep.id);
+
+      // Progress is kept on every step, so leaving before submitting loses nothing
+      if (isDirty) {
+        void persistDraft(true);
+      }
     }
   };
 
@@ -1168,29 +1223,45 @@ export default function CreateListingForm({
     }
   };
 
-  const handleSaveDraft = async (): Promise<void> => {
+  const saveDraftNow = async (silent: boolean): Promise<void> => {
+    const photosAtSave = photosRef.current;
+    const valuesAtSave = valuesRef.current;
     setIsSavingDraft(true);
     const result = await saveHostListingDraft(buildListingInput());
     setIsSavingDraft(false);
     setStorageUnavailable(result.unavailable);
 
     if (!result.data) {
-      notify({
-        title: "Draft could not be saved",
-        description: result.message ?? "Local listing storage is unavailable.",
-        variant: "error",
-      });
+      if (!silent) {
+        notify({
+          title: "Draft could not be saved",
+          description:
+            result.message ?? "Local listing storage is unavailable.",
+          variant: "error",
+        });
+      }
       return;
     }
 
+    draftIdRef.current = result.data.id;
     setDraftId(result.data.id);
+
     // Adopt the saved photos, which now carry their stored urls. Without this the
     // local copies keep their data: urls, the next save offers them again, and the
-    // server rejects them as photos the draft already holds.
-    setPhotos(
-      result.data.photos.map((photo) => ({ ...photo, uploading: false })),
-    );
-    setIsDirty(false);
+    // server rejects them as photos the draft already holds. Photos changed while
+    // the save ran are kept, since they are newer than what was saved.
+    if (photosRef.current === photosAtSave) {
+      const savedPhotos = result.data.photos.map((photo) => ({
+        ...photo,
+        uploading: false,
+      }));
+      photosRef.current = savedPhotos;
+      setPhotos(savedPhotos);
+
+      if (valuesRef.current === valuesAtSave) {
+        setIsDirty(false);
+      }
+    }
 
     // A photo that failed to upload still returns a saved draft, so saying "saved"
     // here is how a draft came back later with an empty gallery and no warning
@@ -1203,8 +1274,18 @@ export default function CreateListingForm({
       return;
     }
 
-    notify({ title: "Draft saved", variant: "success" });
+    if (!silent) {
+      notify({ title: "Draft saved", variant: "success" });
+    }
   };
+
+  const persistDraft = (silent: boolean): Promise<void> => {
+    const run = saveChain.current.then(() => saveDraftNow(silent));
+    saveChain.current = run.catch(() => undefined);
+    return run;
+  };
+
+  const handleSaveDraft = (): Promise<void> => persistDraft(false);
 
   const handleDeleteDraft = async (): Promise<void> => {
     if (!draftId || !isDraftId(draftId)) return;
@@ -1247,6 +1328,8 @@ export default function CreateListingForm({
 
     submitLock.current = true;
     setIsSubmitting(true);
+    // Submitting while a step save is still running would miss its draft id
+    await saveChain.current;
     const result = await submitHostListing(buildListingInput());
     setStorageUnavailable(result.unavailable);
 
@@ -2050,37 +2133,80 @@ export default function CreateListingForm({
                       it matches the address.
                     </p>
 
-                    <label className="mt-6 flex min-h-32 cursor-pointer items-center justify-center gap-4 rounded-xl border border-dashed border-primary/25 bg-transparent px-5 py-6 text-left transition-all duration-200 hover:border-accent hover:shadow-sm focus-within:ring-2 focus-within:ring-accent">
-                      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-primary/15 text-primary">
-                        {isCapturing ? (
-                          <Loader2
-                            className="h-5 w-5 animate-spin"
-                            aria-hidden="true"
-                          />
-                        ) : (
-                          <Camera size={20} aria-hidden="true" />
-                        )}
-                      </span>
-                      <span>
-                        <span className="block font-body text-sm font-bold text-primary">
-                          {proofCapture
-                            ? "Take the photo again"
-                            : "Open camera and take the photo"}
+                    {locationAccess === "granted" ? (
+                      <label className="mt-6 flex min-h-32 cursor-pointer items-center justify-center gap-4 rounded-xl border border-dashed border-primary/25 bg-transparent px-5 py-6 text-left transition-all duration-200 hover:border-accent hover:shadow-sm focus-within:ring-2 focus-within:ring-accent">
+                        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-primary/15 text-primary">
+                          {isCapturing ? (
+                            <Loader2
+                              className="h-5 w-5 animate-spin"
+                              aria-hidden="true"
+                            />
+                          ) : (
+                            <Camera size={20} aria-hidden="true" />
+                          )}
                         </span>
-                        <span className="mt-1 block font-body text-xs text-muted">
-                          {isCapturing
-                            ? "Reading your location..."
-                            : "Your camera opens directly, so the photo cannot be picked from your gallery"}
+                        <span>
+                          <span className="block font-body text-sm font-bold text-primary">
+                            {proofCapture
+                              ? "Take the photo again"
+                              : "Open camera and take the photo"}
+                          </span>
+                          <span className="mt-1 block font-body text-xs text-muted">
+                            {isCapturing
+                              ? "Reading your location..."
+                              : "Your camera opens directly, so the photo cannot be picked from your gallery"}
+                          </span>
                         </span>
-                      </span>
-                      <input
-                        type="file"
-                        accept="image/*"
-                        capture="environment"
-                        className="sr-only"
-                        onChange={(event) => void handleProofCapture(event)}
-                      />
-                    </label>
+                        <input
+                          type="file"
+                          accept="image/*"
+                          capture="environment"
+                          className="sr-only"
+                          onChange={(event) => void handleProofCapture(event)}
+                        />
+                      </label>
+                    ) : (
+                      <div
+                        role="status"
+                        className="mt-6 rounded-xl border border-primary/15 px-5 py-5"
+                      >
+                        <div className="flex items-start gap-3">
+                          {locationAccess === "checking" ? (
+                            <Loader2
+                              size={20}
+                              aria-hidden="true"
+                              className="mt-0.5 shrink-0 animate-spin text-accent-alt"
+                            />
+                          ) : (
+                            <MapPin
+                              size={20}
+                              aria-hidden="true"
+                              className="mt-0.5 shrink-0 text-accent-alt"
+                            />
+                          )}
+                          <div>
+                            <p className="font-body text-sm font-bold text-primary">
+                              {LOCATION_GATE_COPY[locationAccess].title}
+                            </p>
+                            <p className="mt-1 font-body text-xs leading-5 text-muted">
+                              {LOCATION_GATE_COPY[locationAccess].body}
+                            </p>
+                          </div>
+                        </div>
+                        {locationAccess !== "checking" &&
+                        locationAccess !== "unsupported" ? (
+                          <button
+                            type="button"
+                            onClick={requestLocation}
+                            className="mt-4 inline-flex min-h-11 items-center justify-center rounded-full bg-accent px-6 font-body text-sm font-bold text-primary transition-all duration-200 hover:bg-primary hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                          >
+                            {locationAccess === "prompt"
+                              ? "Allow location"
+                              : "Try again"}
+                          </button>
+                        ) : null}
+                      </div>
+                    )}
 
                     {proofCapture ? (
                       <div className="mt-6">
