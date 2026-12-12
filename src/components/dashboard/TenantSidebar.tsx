@@ -29,7 +29,7 @@ import { PendingIconSwap, PendingLink } from "@/components/ui/pending-link";
 import { logOutAccount, useAuthenticatedUser } from "@/lib/account";
 import { subscribeTenantHeaderSearch } from "@/lib/tenantHeaderSearch";
 import { useDialogFocus } from "@/lib/useDialogFocus";
-import relloLogoMark from "../../../public/rello-logo-cropped.svg";
+import relloLogoMark from "../../../public/rello-mark.svg";
 
 const TENANT_NAV_ITEMS = [
   { label: "Browse", href: "/browse", icon: Search },

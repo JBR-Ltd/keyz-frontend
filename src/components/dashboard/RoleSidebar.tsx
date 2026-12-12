@@ -34,7 +34,7 @@ import UserAvatar from "@/components/ui/user-avatar";
 import { PendingIconSwap } from "@/components/ui/pending-link";
 import { logOutAccount, useAuthenticatedUser } from "@/lib/account";
 import { useDialogFocus } from "@/lib/useDialogFocus";
-import relloLogoMark from "../../../public/rello-logo-cropped.svg";
+import relloLogoMark from "../../../public/rello-mark.svg";
 
 const HOST_NAV_ITEMS = [
   { label: "Dashboard", slug: "dashboard", icon: LayoutDashboard },

@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState, type ReactElement } from "react";
-import relloLogoMark from "../../public/rello-logo-cropped.svg";
+import relloLogoMark from "../../public/rello-mark.svg";
 
 interface FooterLink {
   href: string;
