@@ -28,14 +28,14 @@ export default function MarketplaceHeader({
           aria-label="Rello home"
           className="flex shrink-0 items-center gap-3 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
         >
-          <span className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-lg bg-primary">
+          <span className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-xl bg-primary">
             <Image
               src={relloLogoMark}
-              width={24}
-              height={28}
+              width={19}
+              height={22}
               alt=""
               aria-hidden="true"
-              className="h-7 w-7 object-contain"
+              className="h-[22px] w-[22px] object-contain"
               priority
             />
           </span>
