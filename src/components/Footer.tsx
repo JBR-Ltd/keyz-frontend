@@ -75,14 +75,14 @@ export default function Footer({ cityLinks = [] }: FooterProps): ReactElement {
               aria-label="Rello home"
               className="inline-flex items-center gap-3 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
             >
-              <span className="flex h-11 w-11 items-center justify-center overflow-hidden rounded-lg bg-primary">
+              <span className="flex h-11 w-11 items-center justify-center overflow-hidden rounded-xl bg-primary">
                 <Image
                   src={relloLogoMark}
-                  width={31}
-                  height={36}
+                  width={24}
+                  height={28}
                   alt=""
                   aria-hidden="true"
-                  className="h-9 w-9 object-contain"
+                  className="h-7 w-7 object-contain"
                 />
               </span>
               <span>
