@@ -8,7 +8,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactElement } from "react";
 import { useAuthentication } from "@/components/auth/AuthProvider";
 import type { AccountRole } from "@/lib/authSession";
-import relloLogoMark from "../../public/rello-logo-cropped.svg";
+import relloLogoMark from "../../public/rello-mark.svg";
 
 const NAV_LINKS = [
   { label: "Browse", href: "/browse", sectionId: null },

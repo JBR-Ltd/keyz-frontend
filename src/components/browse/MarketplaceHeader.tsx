@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { LayoutDashboard } from "lucide-react";
 import type { AccountRole } from "@/lib/authSession";
-import relloLogoMark from "../../../public/rello-logo-cropped.svg";
+import relloLogoMark from "../../../public/rello-mark.svg";
 
 interface MarketplaceHeaderProps {
   role: AccountRole | null;

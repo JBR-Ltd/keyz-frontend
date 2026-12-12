@@ -24,7 +24,7 @@ import { useEffect, useRef, useState } from "react";
 import OverlayPortal from "@/components/ui/OverlayPortal";
 import { logOutAccount, useAuthenticatedUser } from "@/lib/account";
 import { useDialogFocus } from "@/lib/useDialogFocus";
-import relloLogoMark from "../../../public/rello-logo-cropped.svg";
+import relloLogoMark from "../../../public/rello-mark.svg";
 
 const LANDLORD_NAV_ITEMS = [
   { label: "Dashboard", href: "/landlord/dashboard", icon: LayoutDashboard },
