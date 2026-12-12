@@ -165,6 +165,8 @@ function RoleLogoButton({
       >
         <Image
           src={relloLogoMark}
+          width={31}
+          height={36}
           alt=""
           aria-hidden="true"
           className={
@@ -199,6 +201,8 @@ function RoleLogoLink({ dashboardHref, roleLabel }: RoleLogoLinkProps) {
       <span className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-primary">
         <Image
           src={relloLogoMark}
+          width={31}
+          height={36}
           alt=""
           aria-hidden="true"
           className="h-9 w-9 object-contain"

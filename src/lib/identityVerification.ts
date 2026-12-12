@@ -125,7 +125,7 @@ export async function verifyIdentityNumber(
       message: resolveApiError(payload, "That check did not pass."),
     };
   } catch {
-    return { data: false, message: "We could not reach the identity service." };
+    return { data: false, message: "Check your internet connection and try again." };
   }
 }
 
@@ -159,7 +159,7 @@ export async function verifySelfie(
       message: resolveApiError(payload, "That selfie did not pass."),
     };
   } catch {
-    return { data: false, message: "We could not reach the identity service." };
+    return { data: false, message: "Check your internet connection and try again." };
   }
 }
 
@@ -198,7 +198,7 @@ export async function submitTenantVerification(
       ),
     };
   } catch {
-    return { data: false, message: "We could not reach the identity service." };
+    return { data: false, message: "Check your internet connection and try again." };
   }
 }
 
@@ -247,7 +247,7 @@ export async function submitAgentVerification(
       message: resolveApiError(payload, "Verification did not pass."),
     };
   } catch {
-    return { data: false, message: "We could not reach the identity service." };
+    return { data: false, message: "Check your internet connection and try again." };
   }
 }
 
