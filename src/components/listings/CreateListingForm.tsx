@@ -64,6 +64,8 @@ import { getMandates, type Mandate } from "@/lib/marketplace";
 interface CreateListingFormProps {
   experience?: ListingFormExperience;
   initialListingId?: string;
+  /** The step a reload was on, kept in the URL so a reload resumes there. */
+  initialStep?: string;
   role: HostListingRole;
 }
 
@@ -581,6 +583,7 @@ function NumericStepperField({
 export default function CreateListingForm({
   experience = "classic",
   initialListingId,
+  initialStep,
   role,
 }: CreateListingFormProps): ReactElement {
   const router = useRouter();
@@ -599,8 +602,17 @@ export default function CreateListingForm({
     Boolean(initialListingId),
   );
   const [storageUnavailable, setStorageUnavailable] = useState(false);
-  const [listingStep, setListingStep] = useState<ListingStep>("basics");
-  const [furthestStepIndex, setFurthestStepIndex] = useState(0);
+  // A step is only resumed for a saved draft, since a blank form has nothing to resume
+  const resumedStepIndex = initialListingId
+    ? Math.max(
+        0,
+        LISTING_STEPS.findIndex((step) => step.id === initialStep),
+      )
+    : 0;
+  const [listingStep, setListingStep] = useState<ListingStep>(
+    LISTING_STEPS[resumedStepIndex].id,
+  );
+  const [furthestStepIndex, setFurthestStepIndex] = useState(resumedStepIndex);
   const [isDirty, setIsDirty] = useState(false);
   const [proofCapture, setProofCapture] = useState<ProofCapture | null>(null);
   const [isCapturing, setIsCapturing] = useState(false);
@@ -654,9 +666,23 @@ export default function CreateListingForm({
     };
   }, [role]);
 
+  // The draft and step live in the URL, so a reload reopens the same draft at the
+  // same step instead of a blank form that would be submitted as a second listing.
+  // replaceState rather than the router, which would reload the page's data.
+  useEffect(() => {
+    if (isLoadingDraft) return;
+
+    const url = new URL(window.location.href);
+    if (draftId) url.searchParams.set("draft", draftId);
+    url.searchParams.set("step", listingStep);
+    window.history.replaceState(window.history.state, "", url);
+  }, [draftId, listingStep, isLoadingDraft]);
+
   useEffect(() => {
     const warnBeforeLeaving = (event: BeforeUnloadEvent): void => {
-      if (!isDirty || isSubmitting) return;
+      // While a submit runs, leaving could leave the listing half made and
+      // invite a second submit after the reload, so that warns too
+      if (!isDirty && !isSubmitting) return;
 
       event.preventDefault();
     };
@@ -1330,6 +1356,13 @@ export default function CreateListingForm({
     setIsSubmitting(true);
     // Submitting while a step save is still running would miss its draft id
     await saveChain.current;
+
+    // A new listing goes up as a saved draft that is then published. The server
+    // marks a published draft, so a repeat submit of it cannot make a second listing
+    if (!draftIdRef.current) {
+      await persistDraft(true);
+    }
+
     const result = await submitHostListing(buildListingInput());
     setStorageUnavailable(result.unavailable);
 

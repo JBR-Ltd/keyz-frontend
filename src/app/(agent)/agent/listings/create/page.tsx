@@ -2,18 +2,22 @@ import type { ReactElement } from "react";
 import CreateListingForm from "@/components/listings/CreateListingForm";
 
 interface CreateListingPageProps {
-  searchParams: Promise<{ draft?: string | string[] }>;
+  searchParams: Promise<{
+    draft?: string | string[];
+    step?: string | string[];
+  }>;
 }
 
 export default async function AgentCreateListingPage({
   searchParams,
 }: CreateListingPageProps): Promise<ReactElement> {
-  const { draft } = await searchParams;
+  const { draft, step } = await searchParams;
   const initialListingId = typeof draft === "string" ? draft : undefined;
 
   return (
     <CreateListingForm
       initialListingId={initialListingId}
+      initialStep={typeof step === "string" ? step : undefined}
       experience="guided"
       role="agent"
     />
