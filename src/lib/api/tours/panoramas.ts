@@ -5,11 +5,14 @@ import { tourRequest } from "./utils";
 
 // === Helpers
 
-// Vercel rejects request bodies over 4.5MB before they reach the API
+// Vercel rejects request bodies over 4.5MB before they reach the API, and
+// Safari reports that dropped connection only as "Load failed"
 const MAX_UPLOAD_BYTES = 4 * 1024 * 1024;
 // iOS Safari refuses to draw a canvas larger than about 16.7 million pixels
-const MAX_CANVAS_PIXELS = 16_000_000;
-const JPEG_QUALITIES = [0.9, 0.8, 0.7, 0.6];
+const MAX_CANVAS_PIXELS = 12_000_000;
+const JPEG_QUALITIES = [0.85, 0.75, 0.65, 0.55];
+const TOO_LARGE_MESSAGE =
+  "This panorama is too large to upload. Retake it, or pick a smaller copy.";
 
 function canvasToJpeg(
   canvas: HTMLCanvasElement,
@@ -20,32 +23,64 @@ function canvasToJpeg(
   });
 }
 
+type DecodedImage = ImageBitmap | HTMLImageElement;
+
+// iOS can fail createImageBitmap on a very wide panorama, but an <img> still
+// decodes it, so that is the fallback
+async function decodeImage(file: File): Promise<DecodedImage | null> {
+  const bitmap = await createImageBitmap(file).catch(() => null);
+  if (bitmap) return bitmap;
+
+  const url = URL.createObjectURL(file);
+  try {
+    const image = new Image();
+    image.src = url;
+    await image.decode();
+    return image;
+  } catch {
+    return null;
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
 async function shrinkPanorama(file: File): Promise<File> {
   if (file.size <= MAX_UPLOAD_BYTES) return file;
 
-  // Browsers that cannot decode the file (HEIC outside Safari) send it as is
-  const bitmap = await createImageBitmap(file).catch(() => null);
-  if (!bitmap) return file;
+  const image = await decodeImage(file);
+  if (!image) throw new Error(TOO_LARGE_MESSAGE);
 
-  const scale = Math.min(
-    1,
-    Math.sqrt(MAX_CANVAS_PIXELS / (bitmap.width * bitmap.height)),
-  );
-  const canvas = document.createElement("canvas");
-  canvas.width = Math.round(bitmap.width * scale);
-  canvas.height = Math.round(bitmap.height * scale);
-  canvas.getContext("2d")?.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-  bitmap.close();
-
+  const width =
+    image instanceof HTMLImageElement ? image.naturalWidth : image.width;
+  const height =
+    image instanceof HTMLImageElement ? image.naturalHeight : image.height;
   const name = file.name.replace(/\.[^.]+$/, "") + ".jpg";
-  for (const quality of JPEG_QUALITIES) {
-    const blob = await canvasToJpeg(canvas, quality);
-    if (blob && blob.size <= MAX_UPLOAD_BYTES) {
-      return new File([blob], name, { type: "image/jpeg" });
+  let scale = Math.min(1, Math.sqrt(MAX_CANVAS_PIXELS / (width * height)));
+
+  try {
+    // Each pass shrinks the image further until a quality fits under the cap
+    for (let pass = 0; pass < 3; pass += 1) {
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.round(width * scale);
+      canvas.height = Math.round(height * scale);
+      canvas
+        .getContext("2d")
+        ?.drawImage(image, 0, 0, canvas.width, canvas.height);
+
+      for (const quality of JPEG_QUALITIES) {
+        const blob = await canvasToJpeg(canvas, quality);
+        if (blob && blob.size <= MAX_UPLOAD_BYTES) {
+          return new File([blob], name, { type: "image/jpeg" });
+        }
+      }
+
+      scale *= 0.7;
     }
+  } finally {
+    if (!(image instanceof HTMLImageElement)) image.close();
   }
 
-  return file;
+  throw new Error(TOO_LARGE_MESSAGE);
 }
 
 // === Requests
@@ -64,10 +99,20 @@ export async function uploadPanorama(
   const formData = new FormData();
   formData.append("file", upload, upload.name);
 
-  return tourRequest<Panorama>(`/api/tours/rooms/${roomId}/panoramas`, {
-    method: "POST",
-    body: formData,
-  });
+  try {
+    return await tourRequest<Panorama>(`/api/tours/rooms/${roomId}/panoramas`, {
+      method: "POST",
+      body: formData,
+    });
+  } catch (error) {
+    // fetch throws a TypeError ("Load failed" in Safari) when no reply came back
+    if (error instanceof TypeError) {
+      throw new Error(
+        "The upload did not go through. Check your connection and try again.",
+      );
+    }
+    throw error;
+  }
 }
 
 export async function getPanoramasForRoom(roomId: number): Promise<Panorama[]> {
