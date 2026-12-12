@@ -18,16 +18,52 @@ if (
   );
 }
 
+// Report-only until a few days pass with no violations in the browser console, then
+// rename the header to Content-Security-Policy to enforce it
+const contentSecurityPolicy = [
+  "default-src 'self'",
+  `script-src 'self' 'unsafe-inline'${process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""} https://accounts.google.com/gsi/client https://va.vercel-scripts.com`,
+  "style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style",
+  "img-src 'self' data: blob: https://*.amazonaws.com https://images.unsplash.com https://*.googleusercontent.com",
+  "media-src 'self' blob: https://*.amazonaws.com",
+  "connect-src 'self' https://*.amazonaws.com https://accounts.google.com/gsi/",
+  "frame-src https://accounts.google.com/gsi/ https://my.matterport.com",
+  "worker-src 'self' blob:",
+  "font-src 'self' data:",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'none'",
+].join("; ");
+
+const securityHeaders = [
+  // Enforced on its own because report-only ignores frame-ancestors
+  { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },
+  { key: "Content-Security-Policy-Report-Only", value: contentSecurityPolicy },
+  { key: "X-Frame-Options", value: "DENY" },
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  {
+    key: "Permissions-Policy",
+    value:
+      "camera=(self), microphone=(self), geolocation=(self), payment=(), usb=(), browsing-topics=()",
+  },
+];
+
 const nextConfig: NextConfig = {
   async headers() {
-    return siteEnvironment === "staging"
-      ? [
-          {
-            source: "/:path*",
-            headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
-          },
-        ]
-      : [];
+    return [
+      {
+        source: "/:path*",
+        headers:
+          siteEnvironment === "staging"
+            ? [
+                ...securityHeaders,
+                { key: "X-Robots-Tag", value: "noindex, nofollow" },
+              ]
+            : securityHeaders,
+      },
+    ];
   },
   async redirects() {
     return [
