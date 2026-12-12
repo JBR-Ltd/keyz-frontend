@@ -146,6 +146,8 @@ export default function Navbar(): ReactElement {
           <span className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-lg bg-primary">
             <Image
               src={relloLogoMark}
+              width={24}
+              height={28}
               alt=""
               aria-hidden="true"
               className="h-7 w-7 object-contain"
