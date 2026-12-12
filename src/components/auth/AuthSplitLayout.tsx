@@ -66,6 +66,8 @@ export default function AuthSplitLayout({
             <Image
               src={relloLogo}
               alt="Rello"
+              width={48}
+              height={55}
               className="h-auto w-12"
               priority
             />
