@@ -57,8 +57,25 @@ export default function PanoramaCapture({
         return;
       }
       setPickError(null);
-      setSelectedFile(file);
-      setPreview(URL.createObjectURL(file));
+
+      // iOS Safari can stop letting the page read a picked photo once the
+      // picker screen goes away, and the upload starts on the next screen,
+      // which fails as "Load failed". Copying the bytes now keeps them readable
+      void file
+        .arrayBuffer()
+        .then((bytes) => {
+          const copy = new File([bytes], file.name, {
+            type: file.type || "image/jpeg",
+            lastModified: file.lastModified,
+          });
+          setSelectedFile(copy);
+          setPreview(URL.createObjectURL(copy));
+        })
+        .catch(() => {
+          setPickError(
+            "We could not read that photo. Save it to your Photos and pick it again.",
+          );
+        });
     },
     [],
   );
