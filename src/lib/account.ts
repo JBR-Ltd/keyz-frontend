@@ -22,6 +22,8 @@ export interface AuthenticatedUser {
   identityVerified: boolean;
   lastName: string;
   phone: string | null;
+  /** False until the number was confirmed with a code texted to it. */
+  phoneVerified?: boolean;
   role: "ADMIN" | "AGENT" | "LANDLORD" | "TENANT";
   sellerRating: number;
   twoFactorEnabled: boolean;
@@ -318,6 +320,54 @@ export async function updateProfile(
       success: false,
       message:
         error instanceof Error ? error.message : "Your profile was not saved.",
+      user: null,
+    };
+  }
+}
+
+/** Texts a code to the number. The number is saved only once the code comes back. */
+export async function sendPhoneCode(
+  phone: string,
+): Promise<AccountActionResult> {
+  try {
+    const envelope = await authenticatedRequest("/api/users/me/phone/code", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ phone }),
+    });
+
+    return { success: true, message: envelope.message };
+  } catch (error) {
+    return {
+      success: false,
+      message:
+        error instanceof Error ? error.message : "The code was not sent.",
+    };
+  }
+}
+
+export async function confirmPhoneCode(
+  code: string,
+): Promise<AccountActionResult & { user: AuthenticatedUser | null }> {
+  try {
+    const envelope = await authenticatedRequest("/api/users/me/phone/confirm", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ code }),
+    });
+
+    return {
+      success: true,
+      message: envelope.message,
+      user: cacheUser(envelope.data),
+    };
+  } catch (error) {
+    return {
+      success: false,
+      message:
+        error instanceof Error
+          ? error.message
+          : "Your number was not verified.",
       user: null,
     };
   }
