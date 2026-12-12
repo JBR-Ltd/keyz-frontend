@@ -44,6 +44,11 @@ export type ApiErrorCode =
   | "TOUR_DOOR_DUPLICATE"
   | "TOUR_PLAN_INVALID"
   | "TOUR_NOT_PUBLISHABLE"
+  // Phone verification
+  | "PHONE_CODE_INVALID"
+  | "PHONE_IN_USE"
+  | "PHONE_NOT_VERIFIED"
+  | "PHONE_VERIFICATION_UNAVAILABLE"
   // Generic
   | "NOT_FOUND"
   | "FORBIDDEN"
@@ -133,6 +138,12 @@ const ERROR_COPY: Record<ApiErrorCode, string> = {
     "That floor plan is not valid. Check for overlapping or unplaced rooms.",
   TOUR_NOT_PUBLISHABLE:
     "This tour is not ready to publish yet. Check the blockers above.",
+
+  PHONE_CODE_INVALID: "That code is not right. Check the text and try again.",
+  PHONE_IN_USE: "That number is verified on another Rello account.",
+  PHONE_NOT_VERIFIED: "Confirm a new number with the code we text you.",
+  PHONE_VERIFICATION_UNAVAILABLE:
+    "Phone verification is not available right now. Try again later.",
 
   NOT_FOUND: "We could not find that.",
   FORBIDDEN: "You do not have access to this.",
