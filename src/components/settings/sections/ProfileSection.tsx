@@ -7,7 +7,6 @@ import {
   Lock,
   Mail,
   MapPin,
-  Phone,
   ShieldCheck,
   UserRound,
 } from "lucide-react";
@@ -15,6 +14,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRef, useState, type ReactElement } from "react";
 import AvatarCropDialog from "@/components/settings/AvatarCropDialog";
+import PhoneVerificationPanel from "@/components/settings/PhoneVerificationPanel";
 import SettingsSectionHeader from "@/components/settings/SettingsSectionHeader";
 import { useToast } from "@/components/ui/toast";
 import { AsyncButtonContent } from "@/components/ui/async-button-content";
@@ -35,7 +35,6 @@ interface ProfileDraft {
   city: string;
   firstName: string;
   lastName: string;
-  phone: string;
   username: string;
 }
 
@@ -48,7 +47,6 @@ function draftFrom(user: AuthenticatedUser | null): ProfileDraft {
     city: user?.city ?? "",
     firstName: user?.firstName ?? "",
     lastName: user?.lastName ?? "",
-    phone: user?.phone ?? "",
     username: user?.username ?? "",
   };
 }
@@ -173,10 +171,6 @@ export default function ProfileSection({
       edit.city = draft.city.trim();
     }
 
-    if (draft.phone !== original.phone) {
-      edit.phone = draft.phone.trim();
-    }
-
     if (draft.username !== original.username) {
       edit.username = draft.username.trim();
     }
@@ -286,16 +280,6 @@ export default function ProfileSection({
       autoComplete: "username",
       onChange: (value: string) =>
         setDraft((current) => ({ ...current, username: value })),
-    },
-    {
-      label: "Phone",
-      icon: <Phone size={14} />,
-      value: draft.phone,
-      display: user?.phone ?? "Not set",
-      locked: false,
-      autoComplete: "tel",
-      onChange: (value: string) =>
-        setDraft((current) => ({ ...current, phone: value })),
     },
     {
       label: "City",
@@ -549,6 +533,11 @@ export default function ProfileSection({
                 )}
               </label>
             ))}
+            <PhoneVerificationPanel
+              compact={isSettings}
+              onVerified={setSavedUser}
+              user={user}
+            />
           </div>
 
           {isEditing ? (
