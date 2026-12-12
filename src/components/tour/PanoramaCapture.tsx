@@ -2,7 +2,7 @@
 
 import { RotateCcw, Upload, X } from "lucide-react";
 import { useCallback, useState, type ReactElement } from "react";
-import { useDropzone } from "react-dropzone";
+import { useDropzone, type FileRejection } from "react-dropzone";
 import { AsyncButtonContent } from "@/components/ui/async-button-content";
 import { SIZE_OPTIONS } from "@/lib/tourConstants";
 import type { SizeBucket } from "@/lib/types/tour";
@@ -41,20 +41,38 @@ export default function PanoramaCapture({
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [pickError, setPickError] = useState<string | null>(null);
 
   const sizeChanged = sizeBucket !== initialSize;
 
-  const onDrop = useCallback((acceptedFiles: File[]) => {
-    const file = acceptedFiles[0];
-    if (!file) return;
-    setSelectedFile(file);
-    setPreview(URL.createObjectURL(file));
-  }, []);
+  const onDrop = useCallback(
+    (acceptedFiles: File[], rejections: FileRejection[]) => {
+      const file = acceptedFiles[0];
+      if (!file) {
+        if (rejections.length > 0) {
+          setPickError(
+            "That file is not a photo we can use. Pick a JPEG, PNG or HEIC image.",
+          );
+        }
+        return;
+      }
+      setPickError(null);
+      setSelectedFile(file);
+      setPreview(URL.createObjectURL(file));
+    },
+    [],
+  );
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
     onDrop,
-    accept: { "image/*": [] },
+    // iOS can hand over a photo with no MIME type, so the extensions let it through
+    accept: {
+      "image/*": [".jpg", ".jpeg", ".png", ".heic", ".heif", ".webp"],
+    },
     maxFiles: 1,
+    // The root is a <label>, which already opens the input. Letting dropzone
+    // open it as well makes two picker requests per tap, and iOS Safari drops them
+    noClick: true,
   });
 
   const startRetake = (): void => {
@@ -119,8 +137,8 @@ export default function PanoramaCapture({
         })}
       </div>
       <p className="mt-2 font-body text-xs leading-5 text-muted">
-        This only affects the floor-plan layout, so an approximate answer
-        is fine.
+        This only affects the floor-plan layout, so an approximate answer is
+        fine.
       </p>
     </div>
   );
@@ -163,6 +181,12 @@ export default function PanoramaCapture({
         )}
       </label>
 
+      {pickError ? (
+        <p role="alert" className="mt-3 font-body text-sm text-red-700">
+          {pickError}
+        </p>
+      ) : null}
+
       <button
         type="button"
         data-tour="capture-submit"
@@ -171,10 +195,7 @@ export default function PanoramaCapture({
         onClick={() => void submitWithFile()}
         className="mt-5 inline-flex min-h-12 w-full items-center justify-center rounded-full bg-accent px-7 py-3 font-body text-sm font-bold text-primary transition-all duration-200 hover:bg-primary hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:cursor-not-allowed disabled:opacity-50"
       >
-        <AsyncButtonContent
-          isPending={isSubmitting}
-          pendingLabel="Uploading…"
-        >
+        <AsyncButtonContent isPending={isSubmitting} pendingLabel="Uploading…">
           Use this photo
         </AsyncButtonContent>
       </button>
@@ -224,9 +245,9 @@ export default function PanoramaCapture({
               className="mt-3 max-h-56 w-full rounded-lg object-cover"
             />
             <p className="mt-3 font-body text-xs leading-5 text-muted">
-              Change the size above and press Continue, or retake the sweep
-              if the photo needs replacing. Doors and staircases are edited
-              on the next step.
+              Change the size above and press Continue, or retake the sweep if
+              the photo needs replacing. Doors and staircases are edited on the
+              next step.
             </p>
           </div>
 
