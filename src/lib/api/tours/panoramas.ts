@@ -115,6 +115,16 @@ export async function uploadPanorama(
   }
 }
 
+/**
+ * Wakes the image check service, which sleeps when idle, so it is ready by the
+ * time a panorama is uploaded. A failure only means the first check is slower.
+ */
+export async function wakeImageCheck(): Promise<void> {
+  await tourRequest<null>("/api/tours/validator/wake", {
+    method: "POST",
+  }).catch(() => undefined);
+}
+
 export async function getPanoramasForRoom(roomId: number): Promise<Panorama[]> {
   return tourRequest<Panorama[]>(`/api/tours/rooms/${roomId}/panoramas`);
 }

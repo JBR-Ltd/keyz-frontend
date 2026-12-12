@@ -67,6 +67,7 @@ import {
   getStaircasesForRoom,
   updateStaircase,
 } from "@/lib/api/tours/staircases";
+import { wakeImageCheck } from "@/lib/api/tours/panoramas";
 import {
   getTourPreview,
   getTourSummary,
@@ -183,6 +184,10 @@ export default function TourWizard({ propertyId, role }: TourWizardProps) {
   }, [propertyId]);
 
   // === Bootstrap ===
+
+  useEffect(() => {
+    void wakeImageCheck();
+  }, []);
 
   useEffect(() => {
     if (bootstrapped.current) return;
