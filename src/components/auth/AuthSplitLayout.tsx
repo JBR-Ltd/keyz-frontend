@@ -4,7 +4,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
 import { ReactNode } from "react";
-import relloLogo from "../../../public/FullLogo_Transparent (2).png";
+import relloLogo from "../../../public/rello-mark.svg";
 
 interface AuthSplitLayoutProps {
   leftContent: ReactNode;
@@ -48,7 +48,7 @@ export default function AuthSplitLayout({
             src={relloLogo}
             alt=""
             aria-hidden="true"
-            className="pointer-events-none absolute right-[-58%] top-[-22%] z-0 w-[175%] max-w-none opacity-[0.05] [clip-path:inset(0_0_40%_0)] sm:right-[-62%] sm:top-[-26%] sm:w-[185%] lg:right-[-65%] lg:top-[-28%] lg:w-[190%]"
+            className="pointer-events-none absolute right-[-58%] top-[-22%] z-0 w-[175%] max-w-none opacity-[0.05] sm:right-[-62%] sm:top-[-26%] sm:w-[185%] lg:right-[-65%] lg:top-[-28%] lg:w-[190%]"
             priority
           />
         ) : null}
@@ -66,7 +66,7 @@ export default function AuthSplitLayout({
             <Image
               src={relloLogo}
               alt="Rello"
-              className="h-auto w-28"
+              className="h-auto w-12"
               priority
             />
           </Link>
