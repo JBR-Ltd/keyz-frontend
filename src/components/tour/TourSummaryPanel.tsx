@@ -163,7 +163,11 @@ function ReadyState({
             ) : undefined
           }
         >
-          {summary.isPublished ? "Live" : "Draft"}
+          {summary.isPublished
+            ? "Live"
+            : summary.hasUnpublishedChanges
+              ? "Changes not published"
+              : "Draft"}
         </StatusBadge>
 
         <dl className="grid flex-1 grid-cols-3 gap-4 sm:max-w-xl">
@@ -190,7 +194,9 @@ function ReadyState({
           ? "Create a floor, add its rooms, then capture a panorama for each room."
           : summary.isPublished
             ? "Your tour is live. Manage it here when rooms or panoramas change."
-            : summary.isPublishable
+            : summary.hasUnpublishedChanges
+              ? "You changed this tour after publishing it, so renters can't see it until you republish."
+              : summary.isPublishable
               ? "Your tour is ready to review and publish."
               : "Continue the setup and resolve the remaining items below."}
       </p>

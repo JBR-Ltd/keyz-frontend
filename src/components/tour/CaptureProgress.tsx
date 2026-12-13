@@ -1,7 +1,8 @@
 "use client";
 
 import type { ReactElement } from "react";
-import { CheckCircle2, Plus, Rocket } from "lucide-react";
+import Link from "next/link";
+import { ArrowUpRight, CheckCircle2, Plus, Rocket } from "lucide-react";
 import { iconForRoom } from "@/lib/tour/roomIcons";
 import type { Room, RoomStatus } from "@/lib/types/tour";
 
@@ -17,6 +18,11 @@ interface CaptureProgressProps {
    * through floor plan → confirm → overview first.
    */
   canPublish?: boolean;
+  /** Live for renters right now, so there is nothing to publish. */
+  isPublished?: boolean;
+  /** Published before, then edited, so it is hidden until republished. */
+  hasUnpublishedChanges?: boolean;
+  liveTourHref?: string;
   isPublishing?: boolean;
   onPublish?: () => void;
 }
@@ -38,6 +44,9 @@ export default function CaptureProgress({
   onReviewFloorPlan,
   onRoomClick,
   canPublish = false,
+  isPublished = false,
+  hasUnpublishedChanges = false,
+  liveTourHref,
   isPublishing = false,
   onPublish,
 }: CaptureProgressProps): ReactElement {
@@ -62,18 +71,51 @@ export default function CaptureProgress({
         confirmed, publishing appears here.
       </p>
 
-      {canPublish && onPublish ? (
+      {isPublished ? (
+        <div className="mt-6 rounded-xl border border-green-200 bg-green-50 p-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="min-w-0">
+              <p className="font-body text-[11px] font-bold uppercase tracking-[0.16em] text-green-800">
+                <CheckCircle2
+                  size={12}
+                  className="mr-1 inline"
+                  aria-hidden="true"
+                />
+                Published
+              </p>
+              <p className="mt-1 font-body text-sm text-primary">
+                Renters can walk through this tour now. If you change a room,
+                door or floor plan, you&apos;ll be asked to republish.
+              </p>
+            </div>
+            {liveTourHref ? (
+              <Link
+                href={liveTourHref}
+                target="_blank"
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-primary/20 bg-bg px-6 font-body text-sm font-bold text-primary transition-colors hover:border-accent hover:bg-surface-soft"
+              >
+                View live tour
+                <ArrowUpRight size={15} aria-hidden="true" />
+              </Link>
+            ) : null}
+          </div>
+        </div>
+      ) : null}
+
+      {!isPublished && canPublish && onPublish ? (
         <div className="mt-6 rounded-xl border border-accent/50 bg-accent/10 p-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="min-w-0">
               <p className="font-body text-[11px] font-bold uppercase tracking-[0.16em] text-accent-alt">
                 <Rocket size={12} className="mr-1 inline" aria-hidden="true" />
-                Ready to publish
+                {hasUnpublishedChanges
+                  ? "Changes not published"
+                  : "Ready to publish"}
               </p>
               <p className="mt-1 font-body text-sm text-primary">
-                Every room is captured and every floor plan is confirmed.
-                Publish now, or keep adjusting. Don&apos;t worry, publishing can be re-run any
-                time.
+                {hasUnpublishedChanges
+                  ? "You changed this tour after publishing it, so renters can't see it right now. Republish to put it back live."
+                  : "Every room is captured and every floor plan is confirmed. Publish now, or keep adjusting."}
               </p>
             </div>
             <button
@@ -83,7 +125,11 @@ export default function CaptureProgress({
               className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-accent px-6 font-body text-sm font-bold text-primary transition-colors hover:bg-primary hover:text-white disabled:cursor-wait disabled:opacity-60"
             >
               <Rocket size={15} aria-hidden="true" />
-              {isPublishing ? "Publishing…" : "Publish virtual tour"}
+              {isPublishing
+                ? "Publishing…"
+                : hasUnpublishedChanges
+                  ? "Republish tour"
+                  : "Publish virtual tour"}
             </button>
           </div>
         </div>

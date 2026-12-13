@@ -208,17 +208,18 @@ export default function DoorPin({
 
       <div className="flex w-full justify-center">
         <div className="w-full max-w-md">
-          <div className="relative">
-            <span className="absolute left-1/2 top-0 -translate-x-1/2 -translate-y-7 font-body text-xs font-bold tracking-widest text-muted">
+          {/* The letters sit in this padding, so they never overlap the text or leave the screen */}
+          <div className="relative px-5 py-6">
+            <span className="absolute left-1/2 top-0 -translate-x-1/2 font-body text-xs font-bold tracking-widest text-muted">
               N
             </span>
-            <span className="absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-7 font-body text-xs font-bold tracking-widest text-muted">
+            <span className="absolute bottom-0 left-1/2 -translate-x-1/2 font-body text-xs font-bold tracking-widest text-muted">
               S
             </span>
-            <span className="absolute left-0 top-1/2 -translate-x-7 -translate-y-1/2 font-body text-xs font-bold tracking-widest text-muted">
+            <span className="absolute left-0 top-1/2 -translate-y-1/2 font-body text-xs font-bold tracking-widest text-muted">
               W
             </span>
-            <span className="absolute right-0 top-1/2 translate-x-7 -translate-y-1/2 font-body text-xs font-bold tracking-widest text-muted">
+            <span className="absolute right-0 top-1/2 -translate-y-1/2 font-body text-xs font-bold tracking-widest text-muted">
               E
             </span>
 

@@ -257,6 +257,8 @@ export interface TourSummary {
   isFloorPlanConfirmed: boolean;
   isPublishable: boolean;
   isPublished: boolean;
+  /** Published before, then edited, so renters cannot see it until it is republished. Optional on cached responses. */
+  hasUnpublishedChanges?: boolean;
   unplacedCount: number;
   notReadyCount: number;
   unconfirmedFloorCount: number;
