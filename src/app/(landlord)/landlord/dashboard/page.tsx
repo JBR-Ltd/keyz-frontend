@@ -357,7 +357,8 @@ function getAttentionItems(
       title: `${incompleteProperties.length} propert${incompleteProperties.length === 1 ? "y needs" : "ies need"} attention`,
       description: "Complete missing media or property verification details.",
       actionLabel: "Review property",
-      href: propertyPath(firstProperty),
+      // Unverified listings are not public yet, so their public page is a 404
+      href: `/landlord/listings/${firstProperty.id}`,
       icon: Building2,
       tone: "neutral",
     });
