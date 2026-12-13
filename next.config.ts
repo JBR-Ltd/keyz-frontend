@@ -88,6 +88,37 @@ const nextConfig: NextConfig = {
         destination: "/",
         permanent: true,
       },
+      // Paths the backend has put in notifications and emails, which have no page of their own
+      {
+        source: "/tenant/dashboard",
+        destination: "/tenant/bookings",
+        permanent: false,
+      },
+      {
+        source: "/tenant/listings",
+        destination: "/tenant/bookings",
+        permanent: false,
+      },
+      {
+        source: "/landlord/listings",
+        destination: "/landlord/dashboard",
+        permanent: false,
+      },
+      {
+        source: "/agent/listings",
+        destination: "/agent/dashboard",
+        permanent: false,
+      },
+      {
+        source: "/admin/listings",
+        destination: "/admin/dashboard",
+        permanent: false,
+      },
+      {
+        source: "/admin/verify",
+        destination: "/admin/dashboard",
+        permanent: false,
+      },
     ];
   },
   images: {
