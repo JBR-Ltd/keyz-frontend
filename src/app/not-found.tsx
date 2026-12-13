@@ -15,8 +15,7 @@ export default function NotFound(): ReactElement {
           Page not found
         </h1>
         <p className="mt-4 max-w-md font-body text-base leading-7 text-muted sm:text-lg">
-          Sorry, we couldn&apos;t find the page you&apos;re looking for. It may
-          have been moved or the link may be outdated.
+          This page does not exist, or the listing is not live yet.
         </p>
         <div className="mt-8 flex flex-col items-center gap-4 sm:flex-row">
           <Link
