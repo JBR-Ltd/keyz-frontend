@@ -5,6 +5,14 @@ import { Maximize2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const MIN_ZOOM = 1;
+
+// Matches the strokes and size dots drawn in lib/tour/blueprint.ts
+const WALL_COLOR = "#2C3E50";
+const SIZE_KEYS = [
+  { label: "Large room", color: "#4A90D9" },
+  { label: "Medium room", color: "#5CB85C" },
+  { label: "Small room", color: "#F0AD4E" },
+];
 const MAX_ZOOM = 4;
 
 interface BlueprintCanvasProps {
@@ -129,52 +137,104 @@ export default function BlueprintCanvas({
   };
 
   return (
-    <div
-      ref={containerRef}
-      className={cn(
-        "relative h-[480px] w-full select-none overflow-hidden overscroll-contain rounded-lg border border-border bg-white sm:h-[560px]",
-        className,
-      )}
-      onPointerDown={onPointerDown}
-      onPointerMove={onPointerMove}
-      onPointerUp={onPointerUp}
-      onPointerCancel={onPointerUp}
-      style={{
-        cursor: zoom <= MIN_ZOOM ? "default" : "grab",
-        // One finger still scrolls the page past an unzoomed plan, two fingers pinch it
-        touchAction: zoom <= MIN_ZOOM ? "pan-y" : "none",
-      }}
-    >
+    <div>
       <div
-        className="pointer-events-none absolute inset-0 flex items-center justify-center [&>svg]:pointer-events-none"
+        ref={containerRef}
+        className={cn(
+          "relative h-[480px] w-full select-none overflow-hidden overscroll-contain rounded-lg border border-border bg-white sm:h-[560px]",
+          className,
+        )}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp}
+        onPointerCancel={onPointerUp}
         style={{
-          transform: `translate(${offset.x}px, ${offset.y}px) scale(${zoom})`,
-          transformOrigin: "center center",
+          cursor: zoom <= MIN_ZOOM ? "default" : "grab",
+          // One finger still scrolls the page past an unzoomed plan, two fingers pinch it
+          touchAction: zoom <= MIN_ZOOM ? "pan-y" : "none",
         }}
       >
         <div
-          className="[&>svg]:block [&>svg]:h-auto [&>svg]:w-full"
-          dangerouslySetInnerHTML={{ __html: svg }}
-        />
-      </div>
-
-      <div className="pointer-events-none absolute bottom-2 right-2 flex items-center gap-1.5">
-        <span className="rounded-full bg-black/55 px-2 py-1 font-mono text-[10px] font-bold text-white backdrop-blur-sm">
-          {Math.round(zoom * 100)}%
-        </span>
-        <button
-          type="button"
-          onClick={reset}
-          className="pointer-events-auto inline-flex items-center gap-1 rounded-full bg-black/55 px-2 py-1 font-body text-[10px] font-bold text-white backdrop-blur-sm transition-colors hover:bg-black/70"
+          className="pointer-events-none absolute inset-0 flex items-center justify-center [&>svg]:pointer-events-none"
+          style={{
+            transform: `translate(${offset.x}px, ${offset.y}px) scale(${zoom})`,
+            transformOrigin: "center center",
+          }}
         >
-          <Maximize2 size={10} aria-hidden="true" />
-          Reset
-        </button>
+          <div
+            className="[&>svg]:block [&>svg]:h-auto [&>svg]:w-full"
+            dangerouslySetInnerHTML={{ __html: svg }}
+          />
+        </div>
+
+        <div className="pointer-events-none absolute bottom-2 right-2 flex items-center gap-1.5">
+          <span className="rounded-full bg-black/55 px-2 py-1 font-mono text-[10px] font-bold text-white backdrop-blur-sm">
+            {Math.round(zoom * 100)}%
+          </span>
+          <button
+            type="button"
+            onClick={reset}
+            className="pointer-events-auto inline-flex items-center gap-1 rounded-full bg-black/55 px-2 py-1 font-body text-[10px] font-bold text-white backdrop-blur-sm transition-colors hover:bg-black/70"
+          >
+            <Maximize2 size={10} aria-hidden="true" />
+            Reset
+          </button>
+        </div>
+
+        <p className="pointer-events-none absolute left-2 top-2 rounded-full bg-black/45 px-2 py-1 font-mono text-[10px] uppercase tracking-[0.08em] text-white/90 backdrop-blur-sm">
+          Drag to pan · Pinch or scroll to zoom
+        </p>
       </div>
 
-      <p className="pointer-events-none absolute left-2 top-2 rounded-full bg-black/45 px-2 py-1 font-mono text-[10px] uppercase tracking-[0.08em] text-white/90 backdrop-blur-sm">
-        Drag to pan · Pinch or scroll to zoom
-      </p>
+      <ul
+        aria-label="Floor plan key"
+        className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 font-body text-sm text-muted"
+      >
+        <li className="flex items-center gap-2">
+          <LineSwatch dash={undefined} width={2.4} />
+          Door
+        </li>
+        <li className="flex items-center gap-2">
+          <LineSwatch dash="3 3" width={2} />
+          Opening
+        </li>
+        <li className="flex items-center gap-2">
+          <LineSwatch dash="6 4" width={2.2} />
+          Staircase
+        </li>
+        {SIZE_KEYS.map((key) => (
+          <li key={key.label} className="flex items-center gap-2">
+            <span
+              aria-hidden="true"
+              className="h-3.5 w-3.5 rounded-full"
+              style={{ backgroundColor: key.color }}
+            />
+            {key.label}
+          </li>
+        ))}
+      </ul>
     </div>
+  );
+}
+
+function LineSwatch({
+  dash,
+  width,
+}: {
+  dash: string | undefined;
+  width: number;
+}): ReactElement {
+  return (
+    <svg aria-hidden="true" width="28" height="8" viewBox="0 0 28 8">
+      <line
+        x1="0"
+        y1="4"
+        x2="28"
+        y2="4"
+        stroke={WALL_COLOR}
+        strokeWidth={width}
+        strokeDasharray={dash}
+      />
+    </svg>
   );
 }
