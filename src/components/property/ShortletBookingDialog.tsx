@@ -285,7 +285,8 @@ export default function ShortletBookingDialog({
                 <div className="mt-5 rounded-xl border border-border p-5">
                   <div className="flex justify-between font-body text-sm text-muted">
                     <span>
-                      {formatNaira(quote.unitPrice)} × {quote.periods} nights
+                      {formatNaira(quote.unitPrice)} × {quote.periods}{" "}
+                      {quote.periods === 1 ? "night" : "nights"}
                     </span>
                     <span>{formatNaira(quote.unitPrice * quote.periods)}</span>
                   </div>
@@ -293,6 +294,17 @@ export default function ShortletBookingDialog({
                     <div className="mt-2 flex justify-between font-body text-sm text-muted">
                       <span>Cleaning fee</span>
                       <span>{formatNaira(quote.cleaningFee ?? 0)}</span>
+                    </div>
+                  ) : null}
+                  {(quote.securityDeposit ?? 0) > 0 ? (
+                    <div className="mt-2 flex justify-between gap-4 font-body text-sm text-muted">
+                      <span>
+                        Refundable deposit
+                        <span className="block text-xs">
+                          Returned after your stay
+                        </span>
+                      </span>
+                      <span>{formatNaira(quote.securityDeposit ?? 0)}</span>
                     </div>
                   ) : null}
                   <div className="mt-3 flex justify-between border-t border-border pt-3 font-body font-bold text-primary">
