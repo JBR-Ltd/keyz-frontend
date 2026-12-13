@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import PropertyPrice from "@/components/property/PropertyPrice";
 import EscrowLedgerSkeleton from "@/components/escrow/EscrowLedgerSkeleton";
+import RefundBankDetailsCard from "@/components/escrow/RefundBankDetailsCard";
 import { useToast } from "@/components/ui/toast";
 import {
   getAllMyEscrow,
@@ -124,6 +125,7 @@ export default function TenantEscrowPage(): ReactElement {
 
   return (
     <main className="min-h-screen overflow-x-hidden px-5 py-10 sm:px-8 lg:px-10 lg:py-14 xl:px-14">
+      <RefundBankDetailsCard />
       <section className="grid gap-6 xl:grid-cols-[0.95fr_1.05fr]">
         <div className="rounded-lg bg-[var(--color-bg)] p-6 text-primary shadow-sm sm:p-8 lg:p-10">
           <p className="font-accent text-xs font-bold uppercase tracking-[0.3em] text-accent-alt">
