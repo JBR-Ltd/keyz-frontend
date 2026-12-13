@@ -34,6 +34,8 @@ const LANDLORD_NAV_ITEMS = [
 
 interface LandlordHeaderProps {
   actions: ReactNode;
+  /** Identity is done and only the payout account is missing. */
+  payoutOnly: boolean;
   showVerificationAction: boolean;
   verificationHref: string;
   verifiedStepCount: number;
@@ -129,6 +131,7 @@ function LandlordNavigation({
 interface VerificationMenuCardProps {
   href: string;
   onNavigate: () => void;
+  payoutOnly: boolean;
   show: boolean;
   verifiedStepCount: number;
 }
@@ -136,6 +139,7 @@ interface VerificationMenuCardProps {
 function VerificationMenuCard({
   href,
   onNavigate,
+  payoutOnly,
   show,
   verifiedStepCount,
 }: VerificationMenuCardProps): ReactElement | null {
@@ -151,23 +155,27 @@ function VerificationMenuCard({
         </span>
         <span className="min-w-0">
           <span className="block font-body text-xs font-bold text-primary">
-            Verification incomplete
+            {payoutOnly ? "Payout account missing" : "Verification incomplete"}
           </span>
           <span className="mt-1 block font-body text-[11px] leading-4 text-muted">
-            {verifiedStepCount > 0
-              ? `${verifiedStepCount} of 2 identity checks completed`
-              : "Confirm your identity"}
+            {payoutOnly
+              ? "Add the account your rent is paid into"
+              : verifiedStepCount > 0
+                ? `${verifiedStepCount} of 2 identity checks completed`
+                : "Confirm your identity"}
           </span>
         </span>
       </div>
       <Link
-        href={href}
+        href={payoutOnly ? "/landlord/verify/payout" : href}
         onClick={onNavigate}
         className="mt-3 flex min-h-9 items-center justify-center rounded-full bg-primary px-4 py-2 font-body text-xs font-bold text-white transition-colors hover:bg-accent hover:text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
       >
-        {verifiedStepCount > 0
-          ? "Continue verification"
-          : "Verify landlord account"}
+        {payoutOnly
+          ? "Add payout account"
+          : verifiedStepCount > 0
+            ? "Continue verification"
+            : "Verify landlord account"}
       </Link>
     </div>
   );
@@ -175,6 +183,7 @@ function VerificationMenuCard({
 
 export default function LandlordHeader({
   actions,
+  payoutOnly,
   showVerificationAction,
   verificationHref,
   verifiedStepCount,
@@ -311,6 +320,7 @@ export default function LandlordHeader({
                     <VerificationMenuCard
                       href={verificationHref}
                       onNavigate={() => setIsProfileOpen(false)}
+                      payoutOnly={payoutOnly}
                       show={showVerificationAction}
                       verifiedStepCount={verifiedStepCount}
                     />
@@ -449,6 +459,7 @@ export default function LandlordHeader({
                   <VerificationMenuCard
                     href={verificationHref}
                     onNavigate={() => setIsMobileOpen(false)}
+                    payoutOnly={payoutOnly}
                     show={showVerificationAction}
                     verifiedStepCount={verifiedStepCount}
                   />
