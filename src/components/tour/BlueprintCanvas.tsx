@@ -65,9 +65,7 @@ export default function BlueprintCanvas({
 
   const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.pointerType === "mouse" && e.button !== 0) return;
-    // At 100% the SVG already fills the frame, so panning could only reveal
-    // whitespace. Require a zoom first.
-    if (zoom <= MIN_ZOOM) return;
+    // Fingers are tracked even at 100%, or a pinch could never start from there
     (e.currentTarget as HTMLDivElement).setPointerCapture(e.pointerId);
     pointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
 
@@ -98,6 +96,8 @@ export default function BlueprintCanvas({
     const pts = Array.from(pointersRef.current.values());
 
     if (pts.length === 1) {
+      // At 100% the SVG already fills the frame, so panning could only reveal whitespace
+      if (zoom <= MIN_ZOOM) return;
       setOffset({
         x: g.startOffset.x + (pts[0].x - g.startCenter.x),
         y: g.startOffset.y + (pts[0].y - g.startCenter.y),
@@ -132,14 +132,18 @@ export default function BlueprintCanvas({
     <div
       ref={containerRef}
       className={cn(
-        "relative h-[480px] w-full touch-none select-none overflow-hidden overscroll-contain rounded-lg border border-border bg-white sm:h-[560px]",
+        "relative h-[480px] w-full select-none overflow-hidden overscroll-contain rounded-lg border border-border bg-white sm:h-[560px]",
         className,
       )}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
       onPointerCancel={onPointerUp}
-      style={{ cursor: zoom <= MIN_ZOOM ? "default" : "grab" }}
+      style={{
+        cursor: zoom <= MIN_ZOOM ? "default" : "grab",
+        // One finger still scrolls the page past an unzoomed plan, two fingers pinch it
+        touchAction: zoom <= MIN_ZOOM ? "pan-y" : "none",
+      }}
     >
       <div
         className="pointer-events-none absolute inset-0 flex items-center justify-center [&>svg]:pointer-events-none"

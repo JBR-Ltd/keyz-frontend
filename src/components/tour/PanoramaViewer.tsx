@@ -47,42 +47,6 @@ interface PanoramaViewerProps {
 
 const HORIZONTAL_RANGE: [string, string] = ["-175deg", "175deg"];
 
-// The visible range plugin clamps yaw to [-175, 175]. Degrees.
-const LEFT_BOUNDARY_DEG = -175;
-const RIGHT_BOUNDARY_DEG = 175;
-// How close to a boundary counts as "already there". Keeps a tiny residual
-// from the animation from leaving the button enabled.
-const BOUNDARY_EPSILON_DEG = 3;
-
-function RotateIcon({ flip = false }: { flip?: boolean }) {
-  return (
-    <svg
-      width="15"
-      height="15"
-      viewBox="0 0 24 24"
-      fill="none"
-      className="shrink-0"
-      style={{ transform: flip ? "scaleX(-1)" : undefined }}
-    >
-      <path
-        d="M4 12a8 8 0 1 1 2.6 5.9"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        fill="none"
-      />
-      <path
-        d="M4 17v-5h5"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        fill="none"
-      />
-    </svg>
-  );
-}
-
 function ChevronIcon({ direction }: { direction: "left" | "right" }) {
   return (
     <svg
@@ -146,8 +110,6 @@ export default function PanoramaViewer({
   const [roomStartIndex, setRoomStartIndex] = useState(0);
   const [itemsPerPage, setItemsPerPage] = useState(5);
   const [showFloorModal, setShowFloorModal] = useState(false);
-  const [isSweeping, setIsSweeping] = useState(false);
-  const [currentYaw, setCurrentYaw] = useState(0);
 
   const lastPaginationKey = useRef<string>(`${activeNodeId}:5`);
 
@@ -192,12 +154,6 @@ export default function PanoramaViewer({
     ) as VirtualTourPlugin | null;
     tourPluginRef.current = tourPlugin;
 
-    const handlePositionUpdated = (event: unknown) => {
-      const e = event as { position?: { yaw: number } };
-      if (e.position) setCurrentYaw(e.position.yaw);
-    };
-    viewer.addEventListener("position-updated", handlePositionUpdated as never);
-
     let cleanupNodeChanged: (() => void) | null = null;
 
     if (tourPlugin) {
@@ -211,7 +167,6 @@ export default function PanoramaViewer({
     }
 
     return () => {
-      viewer.removeEventListener("position-updated", handlePositionUpdated);
       cleanupNodeChanged?.();
       viewer.destroy();
       viewerInstanceRef.current = null;
@@ -275,46 +230,6 @@ export default function PanoramaViewer({
         prev + itemsPerPage,
       ),
     );
-  };
-
-  // === Sweep ===
-
-  const currentYawDeg = (currentYaw * 180) / Math.PI;
-  const atLeftBoundary =
-    currentYawDeg <= LEFT_BOUNDARY_DEG + BOUNDARY_EPSILON_DEG;
-  const atRightBoundary =
-    currentYawDeg >= RIGHT_BOUNDARY_DEG - BOUNDARY_EPSILON_DEG;
-
-  const handleSweep = (direction: "left" | "right") => {
-    const viewer = viewerInstanceRef.current;
-    if (!viewer || isSweeping) return;
-
-    // Aim at the boundary on the pressed side. The visible-range plugin
-    // clamps yaw at that boundary, so this is a straight sweep from
-    // wherever the camera currently is to the edge.
-    const targetDeg =
-      direction === "left" ? LEFT_BOUNDARY_DEG : RIGHT_BOUNDARY_DEG;
-
-    setIsSweeping(true);
-    const clear = () => setIsSweeping(false);
-
-    try {
-      const result = viewer.animate({
-        yaw: `${targetDeg}deg`,
-        speed: "3rpm",
-      });
-      const maybeThenable = result as unknown as { then?: unknown } | undefined;
-      if (
-        maybeThenable &&
-        typeof maybeThenable.then === "function"
-      ) {
-        (maybeThenable as unknown as Promise<void>).then(clear, clear);
-      } else {
-        window.setTimeout(clear, 8000);
-      }
-    } catch {
-      clear();
-    }
   };
 
   const handleZoom = (delta: number) => {
@@ -473,38 +388,6 @@ export default function PanoramaViewer({
               <span>Floors</span>
             </button>
           ) : null}
-
-          <button
-            type="button"
-            onClick={() => handleSweep("left")}
-            disabled={isSweeping || atLeftBoundary}
-            aria-label="Turn full left"
-            title={
-              atLeftBoundary
-                ? "Already at the left edge"
-                : "Sweep to the left edge"
-            }
-            className="flex h-9 items-center gap-1.5 rounded-full border border-sky-400/40 bg-white/5 px-3 text-xs font-medium text-sky-200 transition-all hover:border-sky-300 hover:bg-sky-500/20 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40"
-          >
-            <RotateIcon />
-            <span>Turn Full Left</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => handleSweep("right")}
-            disabled={isSweeping || atRightBoundary}
-            aria-label="Turn full right"
-            title={
-              atRightBoundary
-                ? "Already at the right edge"
-                : "Sweep to the right edge"
-            }
-            className="flex h-9 items-center gap-1.5 rounded-full border border-sky-400/40 bg-white/5 px-3 text-xs font-medium text-sky-200 transition-all hover:border-sky-300 hover:bg-sky-500/20 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40"
-          >
-            <RotateIcon flip />
-            <span>Turn Full Right</span>
-          </button>
 
           <div className="hidden h-5 w-px bg-white/15 sm:block" />
 

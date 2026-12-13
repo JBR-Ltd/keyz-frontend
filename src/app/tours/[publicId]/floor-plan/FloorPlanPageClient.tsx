@@ -29,7 +29,7 @@ import type {
   PublicTourRoom,
   Room,
 } from "@/lib/types/tour";
-import { PendingIconSwap } from "@/components/ui/pending-link";
+import BackButton from "@/components/navigation/BackButton";
 
 type ViewMode = "blueprint" | "3d";
 
@@ -209,20 +209,18 @@ export default function FloorPlanPageClient({
   return (
     <main className="min-h-screen bg-bg pb-16">
       <header className="mx-auto max-w-6xl px-4 pt-8 sm:px-6 lg:px-8">
-        <Link
-          href={`/property/${publicId}`}
+        <BackButton
+          fallbackHref={`/property/${publicId}`}
           className="inline-flex items-center gap-2 font-body text-sm font-medium text-muted hover:text-primary"
         >
-          <PendingIconSwap size={15}>
-            <ArrowLeft size={15} />
-          </PendingIconSwap>
-          Back to listing
-        </Link>
+          <ArrowLeft size={15} aria-hidden="true" />
+          Back
+        </BackButton>
 
         <div className="mt-6 flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="font-accent text-xs font-bold uppercase tracking-[0.2em] text-accent-alt">
-              Floor plan
+              Floor plan · {tour.propertyName}
             </p>
             <h1 className="mt-2 font-display text-3xl font-bold text-primary">
               {activeFloor.name}
