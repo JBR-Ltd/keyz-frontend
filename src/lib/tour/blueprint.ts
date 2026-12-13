@@ -103,7 +103,8 @@ export function generateSimpleBlueprint(
 
   const PAD = 90;
   const viewW = (maxX - minX) * CELL_PX + PAD * 2;
-  const viewH = (maxY - minY) * CELL_PX + PAD * 2 + 90;
+  // Room for the dimension line only; the legend is drawn as page text under the canvas
+  const viewH = (maxY - minY) * CELL_PX + PAD * 2 + 50;
 
   const px = (u: number) => (u - minX) * CELL_PX + PAD;
   const py = (v: number) => (v - minY) * CELL_PX + PAD;
@@ -340,23 +341,6 @@ export function generateSimpleBlueprint(
   svg += `<line x1="${wallX}" y1="${dimY - 6}" x2="${wallX}" y2="${dimY + 6}" stroke="#999" stroke-width="1"/>`;
   svg += `<line x1="${wallX + wallW}" y1="${dimY - 6}" x2="${wallX + wallW}" y2="${dimY + 6}" stroke="#999" stroke-width="1"/>`;
   svg += `<text x="${wallX + wallW / 2}" y="${dimY + 18}" text-anchor="middle" font-size="10" fill="#999">~${Math.round(wallW / 45)} m</text>`;
-
-  // ---- 7. Legend ----
-  const legendY = dimY + 50;
-  svg += `<g transform="translate(${wallX}, ${legendY})">
-    <line x1="0" y1="-2" x2="20" y2="-2" stroke="${WALL_COLOR}" stroke-width="1.8"/>
-    <text x="25" y="2" font-size="9" fill="#666">Door</text>
-    <line x1="75" y1="-2" x2="95" y2="-2" stroke="${WALL_COLOR}" stroke-width="1.4" stroke-dasharray="2,2"/>
-    <text x="100" y="2" font-size="9" fill="#666">Opening</text>
-    <circle cx="175" cy="-2" r="5" fill="#4A90D9" opacity="0.35"/>
-    <text x="185" y="2" font-size="9" fill="#666">L</text>
-    <circle cx="205" cy="-2" r="5" fill="#5CB85C" opacity="0.35"/>
-    <text x="215" y="2" font-size="9" fill="#666">M</text>
-    <circle cx="235" cy="-2" r="5" fill="#F0AD4E" opacity="0.35"/>
-    <text x="245" y="2" font-size="9" fill="#666">S</text>
-    <line x1="275" y1="-2" x2="295" y2="-2" stroke="${WALL_COLOR}" stroke-width="1.6" stroke-dasharray="4,3"/>
-    <text x="300" y="2" font-size="9" fill="#666">Staircase</text>
-  </g>`;
 
   svg += `</svg>`;
   return svg;
