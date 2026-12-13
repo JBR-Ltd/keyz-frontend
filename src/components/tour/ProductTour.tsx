@@ -50,6 +50,10 @@ const PADDING = 8;
 const TOOLTIP_GAP = 14;
 const TOOLTIP_WIDTH = 340;
 const TOOLTIP_HEIGHT_ESTIMATE = 220;
+const EDGE_MARGIN = 16;
+// Phone browsers such as Safari on iOS float their toolbar over the bottom of
+// the page, so on touch screens the card keeps clear of that strip
+const TOUCH_BOTTOM_RESERVE = 88;
 
 const useIsomorphicLayoutEffect =
   typeof window !== "undefined" ? useLayoutEffect : useEffect;
@@ -77,7 +81,10 @@ export default function ProductTour({
   const [stepIndex, setStepIndex] = useState(0);
   const [rect, setRect] = useState<Rect | null>(null);
   const [viewport, setViewport] = useState({ w: 1024, h: 768 });
+  const [cardHeight, setCardHeight] = useState(TOOLTIP_HEIGHT_ESTIMATE);
+  const [bottomReserve, setBottomReserve] = useState(EDGE_MARGIN);
   const nextButtonRef = useRef<HTMLButtonElement>(null);
+  const cardRef = useRef<HTMLDivElement>(null);
 
   // Reset to the first step whenever the tour opens.
   useEffect(() => {
@@ -135,12 +142,39 @@ export default function ProductTour({
   // Track viewport for tooltip clamping.
   useEffect(() => {
     if (!isOpen) return;
-    const update = (): void =>
-      setViewport({ w: window.innerWidth, h: window.innerHeight });
+    const update = (): void => {
+      setViewport({
+        w: window.innerWidth,
+        h: window.visualViewport?.height ?? window.innerHeight,
+      });
+      setBottomReserve(
+        window.matchMedia("(pointer: coarse)").matches
+          ? TOUCH_BOTTOM_RESERVE
+          : EDGE_MARGIN,
+      );
+    };
     update();
     window.addEventListener("resize", update);
-    return () => window.removeEventListener("resize", update);
+    window.visualViewport?.addEventListener("resize", update);
+    return () => {
+      window.removeEventListener("resize", update);
+      window.visualViewport?.removeEventListener("resize", update);
+    };
   }, [isOpen]);
+
+  // Steps differ in length, so placement uses the card's real height rather
+  // than a guess that let long steps run under the browser toolbar
+  useIsomorphicLayoutEffect(() => {
+    const card = cardRef.current;
+    if (!isOpen || !card) return;
+
+    const observer = new ResizeObserver(() =>
+      setCardHeight(card.offsetHeight),
+    );
+    observer.observe(card);
+    setCardHeight(card.offsetHeight);
+    return () => observer.disconnect();
+  }, [isOpen, stepIndex]);
 
   // Keep the spotlight following the target on scroll / resize.
   useEffect(() => {
@@ -200,25 +234,29 @@ export default function ProductTour({
   const isLast = stepIndex === steps.length - 1;
   const placement = step.placement ?? "bottom";
 
-  let tooltipTop = viewport.h / 2 - TOOLTIP_HEIGHT_ESTIMATE / 2;
+  let tooltipTop = viewport.h / 2 - cardHeight / 2;
   let tooltipLeft = viewport.w / 2 - TOOLTIP_WIDTH / 2;
 
   if (rect) {
     switch (placement) {
       case "top":
-        tooltipTop = rect.top - TOOLTIP_GAP - TOOLTIP_HEIGHT_ESTIMATE;
+        tooltipTop = rect.top - TOOLTIP_GAP - cardHeight;
         tooltipLeft = rect.left + rect.width / 2 - TOOLTIP_WIDTH / 2;
         break;
       case "bottom":
         tooltipTop = rect.top + rect.height + TOOLTIP_GAP;
+        // No room below the target, so the card goes above it instead
+        if (tooltipTop + cardHeight > viewport.h - bottomReserve) {
+          tooltipTop = rect.top - TOOLTIP_GAP - cardHeight;
+        }
         tooltipLeft = rect.left + rect.width / 2 - TOOLTIP_WIDTH / 2;
         break;
       case "left":
-        tooltipTop = rect.top + rect.height / 2 - TOOLTIP_HEIGHT_ESTIMATE / 2;
+        tooltipTop = rect.top + rect.height / 2 - cardHeight / 2;
         tooltipLeft = rect.left - TOOLTIP_GAP - TOOLTIP_WIDTH;
         break;
       case "right":
-        tooltipTop = rect.top + rect.height / 2 - TOOLTIP_HEIGHT_ESTIMATE / 2;
+        tooltipTop = rect.top + rect.height / 2 - cardHeight / 2;
         tooltipLeft = rect.left + rect.width + TOOLTIP_GAP;
         break;
       case "center":
@@ -227,7 +265,12 @@ export default function ProductTour({
     }
   }
 
-  tooltipTop = clamp(tooltipTop, 16, viewport.h - TOOLTIP_HEIGHT_ESTIMATE - 16);
+  const maxCardHeight = viewport.h - EDGE_MARGIN - bottomReserve;
+  tooltipTop = clamp(
+    tooltipTop,
+    EDGE_MARGIN,
+    Math.max(EDGE_MARGIN, viewport.h - bottomReserve - cardHeight),
+  );
   tooltipLeft = clamp(tooltipLeft, 16, viewport.w - TOOLTIP_WIDTH - 16);
 
   return (
@@ -278,8 +321,13 @@ export default function ProductTour({
 
       {/* Tooltip card. */}
       <div
-        className="fixed z-[101] w-[340px] max-w-[calc(100vw-2rem)] rounded-xl border border-border bg-bg p-5 shadow-2xl"
-        style={{ top: tooltipTop, left: tooltipLeft }}
+        ref={cardRef}
+        className="fixed z-[101] w-[340px] max-w-[calc(100vw-2rem)] overflow-y-auto rounded-xl border border-border bg-bg p-5 shadow-2xl"
+        style={{
+          top: tooltipTop,
+          left: tooltipLeft,
+          maxHeight: maxCardHeight,
+        }}
       >
         <div className="flex items-start justify-between gap-3">
           <p className="font-accent text-[11px] font-bold uppercase tracking-[0.2em] text-accent-alt">
