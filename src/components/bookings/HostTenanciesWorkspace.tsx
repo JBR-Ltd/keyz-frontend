@@ -57,6 +57,7 @@ import {
 import { useDialogFocus } from "@/lib/useDialogFocus";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PhoneTabSelect } from "@/components/ui/phone-tab-select";
+import { useLiveRefresh } from "@/hooks/useLiveRefresh";
 
 // === Types
 
@@ -591,6 +592,34 @@ export default function HostTenanciesWorkspace({
       isMounted.current = false;
     };
   }, [loadBookings]);
+
+  // New requests and tenant payments show up without a reload. Only the first page is
+  // fetched; pages the host already loaded stay, with their bookings brought up to date
+  useLiveRefresh(
+    async () => {
+      if (isRefreshing.current || paginationGeneration.current !== null) return;
+      const generation = requestGeneration.current;
+      const result = await getHostBookings();
+      if (
+        !isMounted.current ||
+        requestGeneration.current !== generation ||
+        result.message
+      )
+        return;
+
+      const fresh = new Map(result.data.map((item) => [item.id, item]));
+      setNow(Date.now());
+      setBookings((current) => {
+        const known = new Set(current.map((item) => item.id));
+        return [
+          ...result.data.filter((item) => !known.has(item.id)),
+          ...current.map((item) => fresh.get(item.id) ?? item),
+        ];
+      });
+      setTotal(result.total ?? result.data.length);
+    },
+    { enabled: !isLoading },
+  );
 
   const visibleBookings = useMemo(
     () =>

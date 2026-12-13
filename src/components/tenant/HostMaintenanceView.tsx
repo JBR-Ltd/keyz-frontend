@@ -14,6 +14,7 @@ import {
   type MaintenanceStatus,
 } from "@/lib/tenancy";
 import { EmptyState } from "@/components/ui/empty-state";
+import { useLiveRefresh } from "@/hooks/useLiveRefresh";
 
 const STATUS_LABELS: Record<MaintenanceStatus, string> = {
   OPEN: "Reported",
@@ -92,6 +93,25 @@ export default function HostMaintenanceView(): ReactElement {
       isMounted.current = false;
     };
   }, []);
+
+  // Only the first page is fetched; older pages the host loaded stay
+  useLiveRefresh(
+    async () => {
+      if (paginationPending.current) return;
+      const result = await getHostMaintenanceRequests();
+      if (!isMounted.current || result.message) return;
+
+      const fresh = new Map(result.data.map((item) => [item.id, item]));
+      setRequests((current) => {
+        const known = new Set(current.map((item) => item.id));
+        return [
+          ...result.data.filter((item) => !known.has(item.id)),
+          ...current.map((item) => fresh.get(item.id) ?? item),
+        ];
+      });
+    },
+    { enabled: !isLoading },
+  );
 
   const loadMore = async (): Promise<void> => {
     if (isLoading || !hasNext || paginationPending.current) return;

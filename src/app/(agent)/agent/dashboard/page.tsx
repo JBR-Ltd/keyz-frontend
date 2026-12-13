@@ -47,6 +47,7 @@ import {
 } from "@/lib/dashboard";
 import { getHostViewings, type Viewing } from "@/lib/viewings";
 import { EmptyState } from "@/components/ui/empty-state";
+import { useLiveRefresh } from "@/hooks/useLiveRefresh";
 
 // === Types
 
@@ -522,6 +523,17 @@ function useDashboardResource<TValue extends object>(
       active = false;
     };
   }, [request, retryKey]);
+
+  // A failed check keeps what is on screen rather than swapping in an error
+  useLiveRefresh(
+    async () => {
+      const result = await request();
+      if (!result.message && result.data !== null) {
+        setState({ data: result.data, error: "", isLoading: false });
+      }
+    },
+    { enabled: !state.isLoading },
+  );
 
   return { ...state, retry };
 }
