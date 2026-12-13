@@ -106,8 +106,9 @@ export default function RoomDoorEditor({
   const normalise = (value: string): string =>
     value.trim().replace(/\s+/g, " ").toLowerCase();
   const typedKey = normalise(newRoomName);
+  // While saving, the room being created already shows up in allRooms
   const existingMatch =
-    typedKey.length > 0
+    typedKey.length > 0 && !isSaving
       ? allRooms.find((room) => normalise(room.roomName) === typedKey) ?? null
       : null;
   const matchIsPickable =

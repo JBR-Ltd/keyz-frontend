@@ -15,7 +15,7 @@
 "use client";
 
 import type { ReactElement } from "react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type {
   CreateDoorRequest,
   CreateStaircaseRequest,
@@ -152,6 +152,8 @@ export default function DoorLinking({
   const [activeSavedId, setActiveSavedId] = useState<number | null>(null);
   const [showStaircaseForm, setShowStaircaseForm] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+  // State lags a render behind, so a fast second tap could start a second create
+  const isCreatingRoomRef = useRef(false);
   const [isContinuing, setIsContinuing] = useState(false);
 
   const [pendingSavedPositions, setPendingSavedPositions] = useState<
@@ -362,9 +364,10 @@ export default function DoorLinking({
   const handleCreateAndLinkNewRoom = async (
     input: CreateAndLinkInput,
   ): Promise<void> => {
-    if (!activeDraft) return;
+    if (!activeDraft || isCreatingRoomRef.current) return;
     const draftId = activeDraft.localId;
 
+    isCreatingRoomRef.current = true;
     setIsSaving(true);
     try {
       const created = await onCreateAndLinkNewRoom(input);
@@ -378,6 +381,7 @@ export default function DoorLinking({
         setPendingSelectLinkedRoomId(created.id);
       }
     } finally {
+      isCreatingRoomRef.current = false;
       setIsSaving(false);
     }
   };
@@ -446,10 +450,6 @@ export default function DoorLinking({
         Pin every opening you can see from here, then say where it leads: another
         room, outside, or a staircase. A saved door stays put until you press
         Edit connection on it.
-      </p>
-      <p className="mt-2 font-body text-sm leading-6 text-muted">
-        Drag each pin to show where a doorway is in the {room.roomName}. Tap
-        the pin to answer what is through it.
       </p>
 
       <div data-tour="door-pin-board">

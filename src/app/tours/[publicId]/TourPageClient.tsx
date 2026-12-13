@@ -14,6 +14,7 @@ import { getPublicTour } from "@/lib/api/tours";
 import { buildPublicShareUrl } from "@/lib/share";
 import type { PublicTour } from "@/lib/types/tour";
 import { PendingIconSwap } from "@/components/ui/pending-link";
+import BackButton from "@/components/navigation/BackButton";
 
 interface TourPageClientProps {
   publicId: string;
@@ -96,27 +97,33 @@ export default function TourPageClient({
 
   return (
     <main className="flex h-screen w-full flex-col overflow-hidden bg-[#0a1622]">
-      <div className="relative flex-1">
-        <TourShell tour={tour} />
-        <div className="absolute right-4 top-4 z-30 flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setIsShareOpen(true)}
-            aria-label="Share this virtual tour"
-            className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-primary/70 text-white backdrop-blur-md transition-colors hover:bg-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-          >
-            <Share2 size={18} aria-hidden="true" />
-          </button>
-          <Link
-            href={`/property/${tour.propertyPublicId}`}
-            aria-label="Back to listing"
-            className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-primary/70 text-white backdrop-blur-md transition-colors hover:bg-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-          >
-            <PendingIconSwap size={17}>
-              <ArrowLeft size={17} aria-hidden="true" />
-            </PendingIconSwap>
-          </Link>
+      <header className="flex shrink-0 items-center gap-3 px-4 pb-2 pt-4">
+        <BackButton
+          fallbackHref={`/property/${tour.propertyPublicId}`}
+          aria-label="Back"
+          className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/20 bg-primary/70 text-white backdrop-blur-md transition-colors hover:bg-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+        >
+          <ArrowLeft size={17} aria-hidden="true" />
+        </BackButton>
+        <div className="min-w-0 flex-1">
+          <p className="font-accent text-[10px] font-bold uppercase tracking-[0.2em] text-sky-200/70">
+            Virtual tour
+          </p>
+          <h1 className="truncate font-display text-lg font-bold text-white">
+            {tour.propertyName}
+          </h1>
         </div>
+        <button
+          type="button"
+          onClick={() => setIsShareOpen(true)}
+          aria-label="Share this virtual tour"
+          className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/20 bg-primary/70 text-white backdrop-blur-md transition-colors hover:bg-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+        >
+          <Share2 size={18} aria-hidden="true" />
+        </button>
+      </header>
+      <div className="relative min-h-0 flex-1">
+        <TourShell tour={tour} />
       </div>
       <ShareDialog
         open={isShareOpen}

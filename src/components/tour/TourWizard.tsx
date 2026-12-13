@@ -951,6 +951,15 @@ export default function TourWizard({ propertyId, role }: TourWizardProps) {
                   onReviewFloorPlan={() => void handleReviewFloorPlan()}
                   onRoomClick={handleOpenRoomFromProgress}
                   canPublish={tourSummary?.isPublishable ?? false}
+                  isPublished={tourSummary?.isPublished ?? false}
+                  hasUnpublishedChanges={
+                    tourSummary?.hasUnpublishedChanges ?? false
+                  }
+                  liveTourHref={
+                    tourSummary?.propertyPublicId
+                      ? `/tours/${tourSummary.propertyPublicId}`
+                      : undefined
+                  }
                   isPublishing={isPublishing}
                   onPublish={() => void handlePublish()}
                 />
