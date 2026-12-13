@@ -15,6 +15,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { utilityCardVariants } from "@/components/ui/utility-card";
 import { getAdminMetrics, type AdminMetrics } from "@/lib/admin";
 import { useLiveRefresh } from "@/hooks/useLiveRefresh";
+import RefundAttentionPanel from "@/components/admin/RefundAttentionPanel";
 
 interface MetricGroup {
   items: { label: string; value: string | number; money?: boolean }[];
@@ -209,6 +210,8 @@ export default function AdminDashboardPage(): ReactElement {
               </article>
             ))}
           </section>
+
+          <RefundAttentionPanel />
 
           <section className="mt-10 grid gap-6 lg:grid-cols-2">
             {groups.map((group) => (
