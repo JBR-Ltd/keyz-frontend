@@ -15,6 +15,7 @@ import {
   type PropertyVerificationSubmission,
 } from "@/lib/admin";
 import { EmptyState } from "@/components/ui/empty-state";
+import { useLiveRefresh } from "@/hooks/useLiveRefresh";
 
 // === Types
 
@@ -67,6 +68,18 @@ export default function AdminVerificationsPage(): ReactElement {
       active = false;
     };
   }, []);
+
+  useLiveRefresh(
+    async () => {
+      const [kyb, property] = await Promise.all([
+        getKybQueue(),
+        getPropertyVerificationQueue(),
+      ]);
+      if (!kyb.message) setKybQueue(kyb.data);
+      if (!property.message) setPropertyQueue(property.data);
+    },
+    { enabled: !isLoading },
+  );
 
   const decide = async (
     kind: ReviewKind,

@@ -14,6 +14,7 @@ import { IconTile } from "@/components/ui/icon-tile";
 import { Skeleton } from "@/components/ui/skeleton";
 import { utilityCardVariants } from "@/components/ui/utility-card";
 import { getAdminMetrics, type AdminMetrics } from "@/lib/admin";
+import { useLiveRefresh } from "@/hooks/useLiveRefresh";
 
 interface MetricGroup {
   items: { label: string; value: string | number; money?: boolean }[];
@@ -46,6 +47,14 @@ export default function AdminDashboardPage(): ReactElement {
       active = false;
     };
   }, []);
+
+  useLiveRefresh(
+    async () => {
+      const result = await getAdminMetrics();
+      if (result.data && !result.message) setMetrics(result.data);
+    },
+    { enabled: !isLoading },
+  );
 
   const headline = metrics
     ? [

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactElement } from "react";
+import { useLiveRefresh } from "@/hooks/useLiveRefresh";
 import {
   CalendarDays,
   ChevronRight,
@@ -69,6 +70,10 @@ const STATUS_TONES: Record<
   COMPLETED: "neutral",
   CANCELLED: "danger",
 };
+
+// A booking waiting on the host is checked more often, so an acceptance shows up
+// without the tenant reloading the page
+const WAITING_REFRESH_MS = 15000;
 
 const STATUS_LABELS: Record<BookingStatus, string> = {
   PENDING: "Waiting for host",
@@ -289,6 +294,40 @@ export default function TenantBookingsPage(): ReactElement {
       historyRequestRef.current = null;
     };
   }, [retryKey]);
+
+  const hasWaitingBooking =
+    primaryBooking?.status === "PENDING" ||
+    bookings.some((booking) => booking.status === "PENDING");
+
+  useLiveRefresh(
+    async () => {
+      const [home, result] = await Promise.all([
+        getCurrentBooking(),
+        getMyBookings({ cursor: "", size: 20 }),
+      ]);
+
+      // A failed check keeps what is on screen
+      if (home.message || result.message) return;
+
+      const fresh = new Map(result.data.map((booking) => [booking.id, booking]));
+
+      setNow(Date.now());
+      setPrimaryBooking(home.data);
+      // Older pages the tenant loaded stay; only bookings in the fresh page change
+      setBookings((current) => {
+        const known = new Set(current.map((booking) => booking.id));
+
+        return [
+          ...result.data.filter((booking) => !known.has(booking.id)),
+          ...current.map((booking) => fresh.get(booking.id) ?? booking),
+        ];
+      });
+    },
+    {
+      enabled: !isLoading,
+      intervalMs: hasWaitingBooking ? WAITING_REFRESH_MS : undefined,
+    },
+  );
 
   const loadHistory = async (): Promise<void> => {
     if (historyRequestRef.current || (!nextHistoryCursor && !historyError))

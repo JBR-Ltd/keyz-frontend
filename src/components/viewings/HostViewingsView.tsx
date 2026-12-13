@@ -14,6 +14,7 @@ import {
   type ViewingStatus,
 } from "@/lib/viewings";
 import { EmptyState } from "@/components/ui/empty-state";
+import { useLiveRefresh } from "@/hooks/useLiveRefresh";
 
 const STATUS_LABELS: Record<ViewingStatus, string> = {
   PENDING: "Waiting on you",
@@ -68,6 +69,14 @@ export default function HostViewingsView(): ReactElement {
       active = false;
     };
   }, []);
+
+  useLiveRefresh(
+    async () => {
+      const result = await getHostViewings();
+      if (!result.message) setViewings(result.data);
+    },
+    { enabled: !isLoading },
+  );
 
   const decide = async (
     viewing: Viewing,

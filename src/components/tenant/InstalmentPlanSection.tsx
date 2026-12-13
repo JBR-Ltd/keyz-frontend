@@ -13,6 +13,7 @@ import {
   type Instalment,
   type InstalmentStatus,
 } from "@/lib/instalments";
+import { useLiveRefresh } from "@/hooks/useLiveRefresh";
 
 interface InstalmentPlanSectionProps {
   booking: Booking;
@@ -75,6 +76,14 @@ export default function InstalmentPlanSection({
       active = false;
     };
   }, [booking.id, booking.instalmentCount]);
+
+  useLiveRefresh(
+    async () => {
+      const result = await getInstalments(booking.id);
+      if (!result.message) setSchedule(result.data);
+    },
+    { enabled: Boolean(booking.instalmentCount) },
+  );
 
   if (!booking.instalmentsAllowed && !booking.instalmentCount) {
     return null;

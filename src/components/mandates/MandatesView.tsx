@@ -24,6 +24,7 @@ import {
   type MandateOverview,
 } from "@/lib/marketplace";
 import { EmptyState } from "@/components/ui/empty-state";
+import { useLiveRefresh } from "@/hooks/useLiveRefresh";
 
 interface MandatesViewProps {
   role: "agent" | "landlord";
@@ -73,6 +74,14 @@ export default function MandatesView({
       active = false;
     };
   }, []);
+
+  useLiveRefresh(
+    async () => {
+      const result = await getMandates();
+      if (!result.message) setMandates(result.data);
+    },
+    { enabled: !isLoading },
+  );
 
   useEffect(() => {
     if (openId === null) {

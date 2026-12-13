@@ -12,6 +12,7 @@ import {
   type Agreement,
   type AgreementStatus,
 } from "@/lib/tenancyRecords";
+import { useLiveRefresh } from "@/hooks/useLiveRefresh";
 
 interface AgreementPanelProps {
   bookingId: number;
@@ -97,6 +98,16 @@ export default function AgreementPanel({
       active = false;
     };
   }, [bookingId]);
+
+  // Picks up the other party signing. The clause text is left alone, since the host
+  // may be partway through editing it
+  useLiveRefresh(
+    async () => {
+      const result = await getAgreement(bookingId);
+      if (!result.message) setAgreement(result.data);
+    },
+    { enabled: !isLoading },
+  );
 
   const apply = (next: Agreement | null, message: string | undefined, success: string): void => {
     if (!next) {

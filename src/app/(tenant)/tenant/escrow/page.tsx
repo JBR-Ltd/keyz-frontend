@@ -22,6 +22,7 @@ import {
   type EscrowStatus,
 } from "@/lib/escrow";
 import { EmptyState } from "@/components/ui/empty-state";
+import { useLiveRefresh } from "@/hooks/useLiveRefresh";
 
 const STATUS_LABELS: Record<EscrowStatus, string> = {
   AWAITING_PAYMENT: "Awaiting payment",
@@ -69,6 +70,14 @@ export default function TenantEscrowPage(): ReactElement {
       active = false;
     };
   }, []);
+
+  useLiveRefresh(
+    async () => {
+      const result = await getAllMyEscrow();
+      if (!result.message) setEntries(result.data);
+    },
+    { enabled: !isLoading },
+  );
 
   const totals = useMemo(() => {
     const sumOf = (status: EscrowStatus): number =>
