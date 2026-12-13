@@ -2,7 +2,7 @@
 
 import { Loader2, Flag } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useState, type ReactElement } from "react";
+import { useEffect, useRef, useState, type ReactElement } from "react";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { AsyncButtonContent } from "@/components/ui/async-button-content";
 import { useToast } from "@/components/ui/toast";
@@ -14,6 +14,7 @@ import {
 } from "@/lib/marketplace";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PhoneTabSelect } from "@/components/ui/phone-tab-select";
+import { useLiveRefresh } from "@/hooks/useLiveRefresh";
 
 const REASON_LABELS: Record<ReportReason, string> = {
   FAKE_LISTING: "Fake or not theirs",
@@ -89,6 +90,29 @@ export default function AdminReportsPage(): ReactElement {
       controller.abort();
     };
   }, [filter, page, requestKey]);
+
+  const latestRequestKey = useRef(requestKey);
+
+  useEffect(() => {
+    latestRequestKey.current = requestKey;
+  });
+
+  // Rechecks the page being looked at; a filter or page change made meanwhile wins
+  useLiveRefresh(
+    async () => {
+      const key = requestKey;
+      const result = await getAdminReports(
+        filter === "ALL" ? undefined : filter,
+        undefined,
+        page,
+        pageSize,
+      );
+      if (result.message || latestRequestKey.current !== key) return;
+      setReports(result.data);
+      setTotal(result.total ?? result.data.length);
+    },
+    { enabled: !isLoading },
+  );
 
   const decide = async (
     report: AdminReport,

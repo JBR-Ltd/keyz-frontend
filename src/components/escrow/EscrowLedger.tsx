@@ -30,6 +30,7 @@ import {
 import { EmptyState } from "@/components/ui/empty-state";
 import { PhoneTabSelect } from "@/components/ui/phone-tab-select";
 import { PendingIconSwap } from "@/components/ui/pending-link";
+import { useLiveRefresh } from "@/hooks/useLiveRefresh";
 
 // === Types
 
@@ -226,6 +227,14 @@ export default function EscrowLedger({
       isMounted.current = false;
     };
   }, []);
+
+  useLiveRefresh(
+    async () => {
+      const result = await getAllMyEscrow();
+      if (isMounted.current && !result.message) setEntries(result.data);
+    },
+    { enabled: !isLoading },
+  );
 
   const totals = useMemo(
     () =>

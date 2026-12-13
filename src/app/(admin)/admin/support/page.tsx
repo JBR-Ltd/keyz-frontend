@@ -27,6 +27,7 @@ import {
 } from "@/lib/support";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PendingIconSwap } from "@/components/ui/pending-link";
+import { useLiveRefresh } from "@/hooks/useLiveRefresh";
 
 const FILTERS: SelectOption[] = [
   { value: "OPEN", label: "Needs a reply" },
@@ -93,6 +94,25 @@ function AdminSupportInbox(): ReactElement {
       active = false;
     };
   }, [selected]);
+
+  // New tickets and replies show up without a reload. A reply to the open thread is
+  // only applied while that same thread is still open
+  useLiveRefresh(
+    async () => {
+      const [inbox, open] = await Promise.all([
+        getSupportInbox(filter === "ALL" ? null : filter, 0),
+        selected ? getSupportThreadAsStaff(selected) : null,
+      ]);
+
+      if (!inbox.message) setTickets(inbox.data);
+      if (open?.data && selected) {
+        setThread((current) =>
+          current?.ticket.reference === selected ? open.data : current,
+        );
+      }
+    },
+    { enabled: loadedFilter !== null, intervalMs: 20000 },
+  );
 
   const isListLoading = loadedFilter !== filter;
   const isThreadLoading = selected !== null && loadedReference !== selected;

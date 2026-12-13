@@ -28,6 +28,7 @@ import {
 } from "@/lib/support";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PendingIconSwap } from "@/components/ui/pending-link";
+import { useLiveRefresh } from "@/hooks/useLiveRefresh";
 
 function formatDay(value: string): string {
   return new Intl.DateTimeFormat("en-NG", {
@@ -181,6 +182,24 @@ export default function SupportCenter(): ReactElement {
       active = false;
     };
   }, [selected]);
+
+  // Replies from the team show up without a reload, only on the thread still open
+  useLiveRefresh(
+    async () => {
+      const [list, open] = await Promise.all([
+        getMySupportTickets(),
+        selected ? getSupportThread(selected) : null,
+      ]);
+
+      if (!list.message) setTickets(list.data);
+      if (open?.data && selected) {
+        setThread((current) =>
+          current?.ticket.reference === selected ? open.data : current,
+        );
+      }
+    },
+    { enabled: !isListLoading, intervalMs: 20000 },
+  );
 
   const showThread = (next: SupportThread): void => {
     setThread(next);

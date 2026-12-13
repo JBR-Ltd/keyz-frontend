@@ -27,6 +27,7 @@ import {
   type ItemCondition,
 } from "@/lib/tenancyRecords";
 import { EmptyState } from "@/components/ui/empty-state";
+import { useLiveRefresh } from "@/hooks/useLiveRefresh";
 
 interface InspectionsPanelProps {
   bookingId: number;
@@ -586,6 +587,14 @@ export default function InspectionsPanel({
       active = false;
     };
   }, [bookingId]);
+
+  useLiveRefresh(
+    async () => {
+      const result = await getInspections(bookingId);
+      if (!result.message) setInspections(result.data);
+    },
+    { enabled: !isLoading },
+  );
 
   const replace = (updated: Inspection): void => {
     setInspections((current) =>

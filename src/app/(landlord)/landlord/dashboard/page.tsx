@@ -50,6 +50,7 @@ import { getDrafts, type PropertyDraft } from "@/lib/propertyDrafts";
 import { useAuthenticatedUser } from "@/lib/account";
 import { useHostVerification } from "@/lib/hostVerification";
 import { EmptyState } from "@/components/ui/empty-state";
+import { useLiveRefresh } from "@/hooks/useLiveRefresh";
 
 // === Types
 
@@ -892,6 +893,30 @@ export default function LandlordDashboardPage(): ReactElement {
       active = false;
     };
   }, [shouldLoadOperationalData]);
+
+  // New requests, payments and listing reviews show up without a reload. A failed
+  // check keeps what is on screen
+  useLiveRefresh(
+    async () => {
+      const [portfolioResult, summaryResult, bookingsResult, escrowResult] =
+        await Promise.all([
+          getPropertyPortfolio(),
+          getHostDashboardSummary(),
+          shouldLoadOperationalData ? getHostBookings() : null,
+          shouldLoadOperationalData ? getMyEscrow() : null,
+        ]);
+
+      if (portfolioResult.data) setPortfolio(portfolioResult.data);
+      if (summaryResult.data && !summaryResult.message) {
+        setSummary(summaryResult.data);
+      }
+      if (bookingsResult && !bookingsResult.message) {
+        setBookings(bookingsResult.data);
+      }
+      if (escrowResult && !escrowResult.message) setEscrow(escrowResult.data);
+    },
+    { enabled: !isPortfolioLoading && !isSummaryLoading },
+  );
 
   const verified = verification?.identity.status === "approved";
   const payoutMissing =

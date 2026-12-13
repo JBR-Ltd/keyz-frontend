@@ -10,6 +10,7 @@ import {
   type IdentityCheck,
   type VerificationStatus,
 } from "@/lib/identityVerification";
+import { useLiveRefresh } from "@/hooks/useLiveRefresh";
 
 // === Types
 
@@ -247,6 +248,15 @@ export function useHostVerification(enabled = true): UseHostVerification {
       active = false;
     };
   }, [enabled, refreshKey]);
+
+  // Picks up an admin approving documents or a payout account added in another tab
+  useLiveRefresh(
+    async () => {
+      const result = await getHostVerification();
+      if (result.data) setSnapshot(result.data);
+    },
+    { enabled: enabled && resolvedKey !== null, intervalMs: 60000 },
+  );
 
   return {
     isLoading: enabled && resolvedKey !== refreshKey,

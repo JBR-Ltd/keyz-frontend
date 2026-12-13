@@ -9,6 +9,7 @@ import { StatusBadge } from "@/components/ui/status-badge";
 import { getDisputeQueue, resolveDispute, type AdminResult } from "@/lib/admin";
 import type { Dispute } from "@/lib/disputes";
 import { EmptyState } from "@/components/ui/empty-state";
+import { useLiveRefresh } from "@/hooks/useLiveRefresh";
 
 type Outcome = "RESOLVED_FOR_TENANT" | "RESOLVED_FOR_HOST";
 
@@ -37,6 +38,14 @@ export default function AdminDisputesPage(): ReactElement {
       active = false;
     };
   }, []);
+
+  useLiveRefresh(
+    async () => {
+      const result = await getDisputeQueue();
+      if (!result.message) setQueue(result.data);
+    },
+    { enabled: !isLoading },
+  );
 
   const decide = async (dispute: Dispute, outcome: Outcome): Promise<void> => {
     setBusyKey(`${dispute.id}:${outcome}`);

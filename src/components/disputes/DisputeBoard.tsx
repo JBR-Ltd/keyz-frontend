@@ -31,6 +31,7 @@ import {
   type Booking,
 } from "@/lib/bookings";
 import { EmptyState } from "@/components/ui/empty-state";
+import { useLiveRefresh } from "@/hooks/useLiveRefresh";
 
 interface DisputeBoardProps {
   /** Whose bookings to offer when opening a case. */
@@ -100,6 +101,14 @@ export default function DisputeBoard({
       active = false;
     };
   }, [perspective]);
+
+  useLiveRefresh(
+    async () => {
+      const result = await getMyDisputes();
+      if (!result.message) setDisputes(result.data);
+    },
+    { enabled: !isLoading },
+  );
 
   const lanes = useMemo(() => {
     const grouped: Record<string, Dispute[]> = {
