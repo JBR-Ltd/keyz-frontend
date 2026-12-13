@@ -41,6 +41,9 @@ interface ChatShareMenuProps {
 
 type MenuView = "root" | "floors" | "listings";
 
+/** Whether this listing's tour is published and can be opened by the other person. */
+type TourAvailability = "checking" | "published" | "unpublished";
+
 interface ListingChoice {
   id: number;
   title: string;
@@ -59,6 +62,8 @@ export default function ChatShareMenu({
   const [isOpen, setIsOpen] = useState(false);
   const [view, setView] = useState<MenuView>("root");
   const [floors, setFloors] = useState<PublicTourFloor[] | null>(null);
+  const [tourAvailability, setTourAvailability] =
+    useState<TourAvailability>("checking");
   const [listings, setListings] = useState<ListingChoice[] | null>(null);
   const [busyKey, setBusyKey] = useState<string | null>(null);
   const isHost = user?.role === "LANDLORD" || user?.role === "AGENT";
@@ -106,9 +111,9 @@ export default function ChatShareMenu({
     );
   };
 
-  const openFloors = async (): Promise<void> => {
-    setView("floors");
-
+  // The public tour only answers for a published tour on a live listing, which is
+  // exactly what a shared tour or floor plan card can open
+  const checkTour = async (): Promise<void> => {
     if (floors !== null) return;
 
     const reference =
@@ -116,15 +121,25 @@ export default function ChatShareMenu({
 
     if (!reference) {
       setFloors([]);
+      setTourAvailability("unpublished");
       return;
     }
 
     try {
       const tour = await getPublicTour(reference);
-      setFloors(tour.floors);
+      const isWalkable = tour.floors.some((floor) =>
+        floor.rooms.some((room) => room.panorama !== null),
+      );
+      setFloors(isWalkable ? tour.floors : []);
+      setTourAvailability(isWalkable ? "published" : "unpublished");
     } catch {
       setFloors([]);
+      setTourAvailability("unpublished");
     }
+  };
+
+  const openFloors = (): void => {
+    setView("floors");
   };
 
   const toggle = (): void => {
@@ -137,6 +152,7 @@ export default function ChatShareMenu({
       void openListings();
     } else {
       setView("root");
+      void checkTour();
     }
   };
 
@@ -187,6 +203,49 @@ export default function ChatShareMenu({
     </button>
   );
 
+  const tourOptions = (threadPropertyId: number): ReactElement[] => {
+    if (tourAvailability === "checking") {
+      return [
+        <p
+          key="tour-checking"
+          className="flex items-center gap-2 px-3 py-2.5 font-body text-xs text-muted"
+        >
+          <Loader2 size={14} className="animate-spin" aria-hidden="true" />
+          Checking the tour...
+        </p>,
+      ];
+    }
+
+    if (tourAvailability === "unpublished") {
+      return [
+        <p
+          key="tour-unpublished"
+          className="px-3 py-2.5 font-body text-xs leading-5 text-muted"
+        >
+          The tour and floor plans can be shared once the host publishes the
+          tour.
+        </p>,
+      ];
+    }
+
+    return [
+      option(
+        "tour",
+        <Video size={16} aria-hidden="true" />,
+        "Its tour",
+        "The walkable 3D tour",
+        () => void share("tour", "TOUR", threadPropertyId, tourPublicId),
+      ),
+      option(
+        "floors",
+        <Layers size={16} aria-hidden="true" />,
+        "A floor plan",
+        "Pick a floor from the tour",
+        openFloors,
+      ),
+    ];
+  };
+
   const rootOptions = (threadPropertyId: number): ReactElement[] => [
     option(
       "listing",
@@ -195,20 +254,7 @@ export default function ChatShareMenu({
       "The home this chat is about",
       () => void share("listing", "PROPERTY", threadPropertyId, tourPublicId),
     ),
-    option(
-      "tour",
-      <Video size={16} aria-hidden="true" />,
-      "Its tour",
-      "The walkthrough or 3D tour",
-      () => void share("tour", "TOUR", threadPropertyId, tourPublicId),
-    ),
-    option(
-      "floors",
-      <Layers size={16} aria-hidden="true" />,
-      "A floor plan",
-      "Pick a floor from the tour",
-      () => void openFloors(),
-    ),
+    ...tourOptions(threadPropertyId),
     option(
       "others",
       <Building2 size={16} aria-hidden="true" />,
@@ -289,7 +335,7 @@ export default function ChatShareMenu({
               ? floors === null
                 ? loading
                 : floors.length === 0
-                  ? empty("This listing has no floor plans in its tour yet.")
+                  ? empty("This listing has no published floor plans yet.")
                   : floors.map((floor) =>
                       option(
                         `floor-${floor.id}`,

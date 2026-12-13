@@ -18,6 +18,16 @@ function getSessionScope(): string {
   ]);
 }
 
+/**
+ * A request begun while the first session check was still running went out with
+ * the same cookie that check was reading, so that check finishing is not someone
+ * signing in or out. Treating it as one failed every page that loaded data on a
+ * fresh visit, and reloading only raced again.
+ */
+function accountChangedSince(scope: string, startedWhileChecking: boolean): boolean {
+  return !startedWhileChecking && scope !== getSessionScope();
+}
+
 subscribeToAuthentication(clearPendingApiReads);
 
 function isAuthenticationEntryPoint(path: string): boolean {
@@ -56,6 +66,7 @@ export async function apiRequest(
   }
 
   const scope = getSessionScope();
+  const startedWhileChecking = getAuthenticationSnapshot().status === "checking";
   const method = (init.method ?? "GET").toUpperCase();
   const headers = new Headers(init.headers);
 
@@ -73,7 +84,7 @@ export async function apiRequest(
       const response = await fetch(path, requestInit);
       handleAuthenticationFailure(path, response);
 
-      if (scope !== getSessionScope()) {
+      if (accountChangedSince(scope, startedWhileChecking)) {
         throw new Error(
           "Your account changed. Reload to see your current data.",
         );
@@ -124,7 +135,7 @@ export async function apiRequest(
 
   handleAuthenticationFailure(path, response);
 
-  if (scope !== getSessionScope()) {
+  if (accountChangedSince(scope, startedWhileChecking)) {
     throw new Error("Your account changed. Reload to see your current data.");
   }
 

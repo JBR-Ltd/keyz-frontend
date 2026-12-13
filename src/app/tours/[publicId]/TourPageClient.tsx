@@ -61,8 +61,12 @@ export default function TourPageClient({
   if (error || !tour || !hasAnyPanorama) {
     return (
       <main className="mx-auto flex min-h-screen max-w-2xl flex-col items-center justify-center gap-4 px-6 text-center">
-        <p className="font-body text-sm text-muted">
-          {error ?? "This tour isn't available yet."}
+        <h1 className="font-display text-2xl font-bold text-primary">
+          This tour isn&apos;t available yet
+        </h1>
+        <p className="font-body text-sm leading-6 text-muted">
+          The host hasn&apos;t published it, or the listing isn&apos;t live
+          yet. You can still look at the listing and request a viewing.
         </p>
         <Link
           href={`/property/${publicId}`}
