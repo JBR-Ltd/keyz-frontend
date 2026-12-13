@@ -295,6 +295,7 @@ function mapDashboardProperty(
 
 function getAttentionItems(
   identityVerified: boolean,
+  payoutMissing: boolean,
   properties: BackendProperty[],
   bookings: Booking[],
   escrow: EscrowEntry[],
@@ -320,6 +321,21 @@ function getAttentionItems(
       actionLabel: "Continue verification",
       href: "/landlord/verify",
       icon: ShieldCheck,
+      tone: "urgent",
+    });
+  }
+
+  // Rent is paid out to this account, so it is asked for up front rather than
+  // discovered missing when the first payment is waiting to be released
+  if (payoutMissing) {
+    items.push({
+      id: "payout-account",
+      title: "Add your payout account",
+      description:
+        "Rent from your tenants is paid into this account. Add it now so nothing is held up later.",
+      actionLabel: "Add payout account",
+      href: "/landlord/verify/payout",
+      icon: Landmark,
       tone: "urgent",
     });
   }
@@ -878,6 +894,8 @@ export default function LandlordDashboardPage(): ReactElement {
   }, [shouldLoadOperationalData]);
 
   const verified = verification?.identity.status === "approved";
+  const payoutMissing =
+    verification !== null && verification.payout.status !== "approved";
   const portfolioProperties = useMemo(
     () => portfolio?.properties ?? [],
     [portfolio],
@@ -888,12 +906,13 @@ export default function LandlordDashboardPage(): ReactElement {
     () =>
       getAttentionItems(
         verified,
+        payoutMissing,
         portfolioProperties,
         bookings,
         escrow,
         summary,
       ),
-    [verified, portfolioProperties, bookings, escrow, summary],
+    [verified, payoutMissing, portfolioProperties, bookings, escrow, summary],
   );
   const dashboardProperties = useMemo(
     () =>
