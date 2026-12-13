@@ -126,8 +126,11 @@ export default function DashboardShell({
   const verifiedLandlordStepCount = landlordIdentity?.completed.length ?? 0;
   // Nothing is prompted until the status is known, so the banner cannot flash
   // "verify your account" at a host who is already verified
+  const landlordPayoutMissing =
+    !isHostStatusLoading && hostVerification?.payout.status !== "approved";
   const showLandlordVerificationAction =
-    !isHostStatusLoading && landlordIdentity?.status !== "approved";
+    (!isHostStatusLoading && landlordIdentity?.status !== "approved") ||
+    landlordPayoutMissing;
   const showAgentVerificationAction =
     !isHostStatusLoading && verifiedHostStepCount < 3;
   const hideHostHeader = isListingManagementPath(pathname, rolePath);
@@ -160,6 +163,9 @@ export default function DashboardShell({
         hideHostHeader ? null : (
           <LandlordHeader
             actions={headerActions}
+            payoutOnly={
+              landlordIdentity?.status === "approved" && landlordPayoutMissing
+            }
             showVerificationAction={showLandlordVerificationAction}
             verificationHref="/landlord/verify"
             verifiedStepCount={verifiedLandlordStepCount}

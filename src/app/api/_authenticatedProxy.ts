@@ -61,6 +61,9 @@ export async function proxyAuthenticatedRequest({
   const headers = new Headers({
     ...clientAddressHeaders(request),
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    // The site address this request came in on, so Paystack returns the payer to the
+    // same one; the sign-in cookie only exists on the address it was set on
+    "X-Rello-Origin": new URL(request.url).origin,
   });
 
   if (body && body.byteLength > 0) {
