@@ -587,7 +587,7 @@ export async function archiveHostListing(
   }
 }
 
-/** Permanent. The backend refuses it for any listing that has ever had activity. */
+/** Permanent. The backend refuses it while the listing has live activity. */
 export async function deleteHostListing(
   propertyId: number,
 ): Promise<HostListingStorageResult<boolean>> {

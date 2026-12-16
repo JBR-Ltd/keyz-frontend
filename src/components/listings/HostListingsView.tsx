@@ -29,6 +29,7 @@ import {
 } from "@/components/ui/status-badge";
 import {
   archiveHostListing,
+  deleteHostListing,
   getHostListings,
   restoreHostListing,
   toDraftNumber,
@@ -62,7 +63,7 @@ type ListingFilter =
   | "LIVE"
   | "ARCHIVED";
 
-type ListingRemovalAction = "archive" | "restore" | "delete-draft";
+type ListingRemovalAction = "archive" | "restore" | "delete-draft" | "delete";
 
 interface FilterOption {
   id: ListingFilter;
@@ -413,9 +414,11 @@ export default function HostListingsView({
     const result =
       action === "delete-draft"
         ? await deleteDraft(toDraftNumber(listing.id))
-        : action === "archive"
-          ? await archiveHostListing(Number(listing.id))
-          : await restoreHostListing(Number(listing.id));
+        : action === "delete"
+          ? await deleteHostListing(Number(listing.id))
+          : action === "archive"
+            ? await archiveHostListing(Number(listing.id))
+            : await restoreHostListing(Number(listing.id));
     setActionPending(false);
 
     if (!result.data) {
@@ -783,9 +786,11 @@ export default function HostListingsView({
         title={
           pendingAction?.action === "delete-draft"
             ? "Delete this draft?"
-            : pendingAction?.action === "restore"
-              ? "Restore this listing?"
-              : "Archive this listing?"
+            : pendingAction?.action === "delete"
+              ? "Delete this listing for good?"
+              : pendingAction?.action === "restore"
+                ? "Restore this listing?"
+                : "Archive this listing?"
         }
         description={
           pendingAction?.action === "delete-draft"

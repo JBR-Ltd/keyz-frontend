@@ -954,7 +954,7 @@ export default function ManageListingView({
           listingAction === "restore"
             ? "The listing will return to the status allowed by its current verification and management state."
             : listingAction === "delete"
-              ? "This removes the listing, its photos and its tour permanently. It is only possible if nobody has ever requested, booked, viewed, made an offer on, reviewed or reported it. Otherwise, archive it instead."
+              ? "This removes the listing, its photos, its tour and any past history permanently. It is only possible once there are no unanswered requests, current or upcoming stays, viewings, open offers or open disputes. Otherwise, archive it instead."
               : "The home will leave the marketplace and stop accepting new activity. You can only archive it once there are no unanswered requests, current or upcoming stays, viewings, open offers or open disputes."
         }
         confirmLabel={
