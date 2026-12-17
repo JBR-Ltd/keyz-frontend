@@ -23,6 +23,16 @@ export interface Review {
   propertyTitle: string;
   publishedAt?: string | null;
   rating: number;
+  /**
+   * Host-to-tenant reviews only: the state the property was left in, 1-5.
+   * Null or absent on tenant-to-host reviews.
+   */
+  conditionRating?: number | null;
+  /**
+   * Host-to-tenant reviews only: the conduct of the tenant during the stay, 1-5.
+   * Null or absent on tenant-to-host reviews.
+   */
+  conductRating?: number | null;
   /** The reviewed person's one public reply. */
   reply?: string | null;
   repliedAt?: string | null;
@@ -121,7 +131,19 @@ export interface NewReview {
   /** The completed stay being reviewed. */
   bookingId: number;
   comment: string;
-  rating: number;
+  /**
+   * Required for tenant-to-host reviews. The server derives this for
+   * host-to-tenant reviews from conditionRating and conductRating.
+   */
+  rating?: number;
+  /**
+   * Host-to-tenant reviews only: the state the property was left in, 1-5.
+   */
+  conditionRating?: number;
+  /**
+   * Host-to-tenant reviews only: the conduct of the tenant during the stay, 1-5.
+   */
+  conductRating?: number;
 }
 
 /**

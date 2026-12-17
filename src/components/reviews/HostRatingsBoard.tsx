@@ -55,7 +55,8 @@ export default function HostRatingsBoard(): ReactElement {
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isSending, setIsSending] = useState(false);
-  const [score, setScore] = useState(5);
+  const [conditionScore, setConditionScore] = useState(5);
+  const [conductScore, setConductScore] = useState(5);
   const [comment, setComment] = useState("");
 
   useEffect(() => {
@@ -151,7 +152,8 @@ export default function HostRatingsBoard(): ReactElement {
     setIsSending(true);
     const result = await submitReview({
       bookingId: reviewableStay.id,
-      rating: score,
+      conditionRating: conditionScore,
+      conductRating: conductScore,
       comment: comment.trim(),
     }).finally(() => setIsSending(false));
 
@@ -166,7 +168,8 @@ export default function HostRatingsBoard(): ReactElement {
 
     setWritten((current) => [result.data as Review, ...current]);
     setComment("");
-    setScore(5);
+    setConditionScore(5);
+    setConductScore(5);
     notify({
       title: "Tenant rated",
       description:
@@ -175,6 +178,7 @@ export default function HostRatingsBoard(): ReactElement {
     });
   };
 
+  const derivedScore = (conditionScore + conductScore) / 2;
   const completedStays = bookings.filter(
     (booking) => booking.status === "COMPLETED",
   ).length;
@@ -277,27 +281,62 @@ export default function HostRatingsBoard(): ReactElement {
                       className="text-accent"
                       fill="currentColor"
                     />
-                    {formatScore(score)}
+                    {formatScore(derivedScore)}
                   </div>
                 </div>
               </div>
 
-              <div className="mt-6 grid grid-cols-5 gap-3">
-                {[1, 2, 3, 4, 5].map((value) => (
-                  <button
-                    key={value}
-                    type="button"
-                    onClick={() => setScore(value)}
-                    aria-pressed={score === value}
-                    className={`rounded-lg border px-3 py-5 font-display text-3xl font-bold transition-all duration-200 ease-in-out focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
-                      score === value
-                        ? "border-transparent bg-accent/10 text-primary shadow-sm"
-                        : "border-transparent bg-[var(--color-bg)] text-primary shadow-sm hover:bg-primary/5"
-                    }`}
-                  >
-                    {value}
-                  </button>
-                ))}
+              <div className="mt-6 space-y-6">
+                <div>
+                  <label className="font-body text-sm font-bold text-primary">
+                    Condition of the property after the stay
+                  </label>
+                  <p className="mt-1 font-body text-xs text-muted">
+                    Was the home left clean and in good repair?
+                  </p>
+                  <div className="mt-3 grid grid-cols-5 gap-3">
+                    {[1, 2, 3, 4, 5].map((value) => (
+                      <button
+                        key={`condition-${value}`}
+                        type="button"
+                        onClick={() => setConditionScore(value)}
+                        aria-pressed={conditionScore === value}
+                        className={`rounded-lg border px-3 py-5 font-display text-3xl font-bold transition-all duration-200 ease-in-out focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+                          conditionScore === value
+                            ? "border-transparent bg-accent/10 text-primary shadow-sm"
+                            : "border-transparent bg-[var(--color-bg)] text-primary shadow-sm hover:bg-primary/5"
+                        }`}
+                      >
+                        {value}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <div>
+                  <label className="font-body text-sm font-bold text-primary">
+                    Tenant conduct during the stay
+                  </label>
+                  <p className="mt-1 font-body text-xs text-muted">
+                    Was the tenant communicative, respectful, and reliable?
+                  </p>
+                  <div className="mt-3 grid grid-cols-5 gap-3">
+                    {[1, 2, 3, 4, 5].map((value) => (
+                      <button
+                        key={`conduct-${value}`}
+                        type="button"
+                        onClick={() => setConductScore(value)}
+                        aria-pressed={conductScore === value}
+                        className={`rounded-lg border px-3 py-5 font-display text-3xl font-bold transition-all duration-200 ease-in-out focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+                          conductScore === value
+                            ? "border-transparent bg-accent/10 text-primary shadow-sm"
+                            : "border-transparent bg-[var(--color-bg)] text-primary shadow-sm hover:bg-primary/5"
+                        }`}
+                      >
+                        {value}
+                      </button>
+                    ))}
+                  </div>
+                </div>
               </div>
 
               <div className="mt-6 grid gap-4 md:grid-cols-3">
