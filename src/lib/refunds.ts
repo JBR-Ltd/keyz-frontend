@@ -120,9 +120,10 @@ async function postAccount(
   bankCode: string,
   accountNumber: string,
 ): Promise<{ ok: boolean; payload: unknown }> {
-  const query = new URLSearchParams({ bankCode, accountNumber });
-  const response = await apiRequest(`${path}?${query.toString()}`, {
+  const response = await apiRequest(path, {
     method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ bankCode, accountNumber }),
   });
   return { ok: response.ok, payload: await response.json().catch(() => null) };
 }
