@@ -40,6 +40,7 @@ const HOST_NAV_ITEMS = [
   { label: "Dashboard", slug: "dashboard", icon: LayoutDashboard },
   { label: "My Listings", slug: "saved-listings", icon: Bookmark },
   { label: "Bookings", slug: "bookings", icon: CalendarDays },
+  { label: "Ratings", slug: "ratings", icon: Star },
   { label: "Messages", slug: "messages", icon: MessageCircle },
   { label: "Viewings", slug: "viewings", icon: CalendarClock },
   { label: "Repairs", slug: "maintenance", icon: Wrench },

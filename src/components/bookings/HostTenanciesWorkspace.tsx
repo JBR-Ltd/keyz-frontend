@@ -1,6 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import Link from "next/link";
 import {
   useCallback,
   useEffect,
@@ -21,6 +22,7 @@ import {
   MessageCircle,
   Search,
   ShieldCheck,
+  Star,
   UserRound,
   WalletCards,
   X,
@@ -86,6 +88,7 @@ interface BookingDetailsDrawerProps {
   onClaimDeposit: (booking: Booking) => void;
   onChangeMoveIn: (booking: Booking) => void;
   onStatusChange: (booking: Booking, status: BookingStatus) => void;
+  role: "agent" | "landlord";
 }
 
 interface AcceptTarget {
@@ -251,6 +254,7 @@ function BookingDetailsDrawer({
   onClaimDeposit,
   onChangeMoveIn,
   onStatusChange,
+  role,
 }: BookingDetailsDrawerProps): ReactElement | null {
   const reduceMotion = useReducedMotion();
   const drawerRef = useDialogFocus<HTMLElement>(booking !== null);
@@ -519,6 +523,15 @@ function BookingDetailsDrawer({
                     >
                       Claim against deposit
                     </button>
+                  ) : null}
+                  {booking.status === "COMPLETED" ? (
+                    <Link
+                      href={`/${role}/ratings`}
+                      className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-primary/15 px-5 font-body text-sm font-bold text-primary transition-colors hover:bg-primary/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                    >
+                      <Star size={16} aria-hidden="true" />
+                      Rate tenant
+                    </Link>
                   ) : null}
                 </div>
               </div>
@@ -1093,6 +1106,7 @@ export default function HostTenanciesWorkspace({
           setAccepting({ booking, mode: "move-in" });
         }}
         onStatusChange={(booking, status) => void changeStatus(booking, status)}
+        role={role}
       />
 
       <AcceptBookingDialog
