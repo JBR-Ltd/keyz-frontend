@@ -57,7 +57,7 @@ import { useLiveRefresh } from "@/hooks/useLiveRefresh";
 type DashboardViewState = "auto" | "empty" | "error" | "loading" | "populated";
 type DashboardMode = "error" | "loading" | "onboarding" | "operational";
 type AttentionTone = "neutral" | "urgent" | "warning";
-type PropertyStatus = "Live" | "Needs attention" | "Occupied";
+type PropertyStatus = "Archived" | "Live" | "Needs attention" | "Occupied";
 type PropertyVerification = "Pending" | "Verified";
 type TenancyStatus = "Available" | "Move-in scheduled" | "Occupied";
 type OnboardingMilestoneStatus = "complete" | "current" | "upcoming";
@@ -126,6 +126,7 @@ const PROPERTY_STATUS_TONES: Record<
   PropertyStatus,
   "danger" | "neutral" | "primary"
 > = {
+  Archived: "neutral",
   Live: "primary",
   Occupied: "neutral",
   "Needs attention": "danger",
@@ -263,14 +264,21 @@ function mapDashboardProperty(
   now: number,
 ): DashboardProperty {
   const tenancyStatus = getTenancyStatus(property.id, bookings, now);
-  const needsAttention = !property.verified || !property.imageUrl;
+  // Archived wins over everything else, the same order getReviewStatus uses. An
+  // archived listing stays verified and keeps its photo, so judging it on those
+  // alone read as Live and sent the host to a public page the backend no longer
+  // serves, which is a 404.
+  const archived = property.archived === true;
+  const needsAttention =
+    !archived && (!property.verified || !property.imageUrl);
   // The public page serves live listings only, so sending an unverified one there
   // is a 404. Anything still needing work goes to the host's own page instead.
-  const actionHref = needsAttention
-    ? `/landlord/listings/${property.id}`
-    : tenancyStatus === "Available"
-      ? propertyPath(property)
-      : "/landlord/bookings";
+  const actionHref =
+    archived || needsAttention
+      ? `/landlord/listings/${property.id}`
+      : tenancyStatus === "Available"
+        ? propertyPath(property)
+        : "/landlord/bookings";
 
   return {
     actionHref,
@@ -278,16 +286,20 @@ function mapDashboardProperty(
     id: property.id,
     imageUrl: property.imageUrl ?? null,
     monthlyRent: property.price,
-    nextAction: needsAttention
-      ? "Review property"
-      : tenancyStatus === "Available"
-        ? "View property"
-        : "Manage tenancy",
-    status: needsAttention
-      ? "Needs attention"
-      : tenancyStatus === "Occupied"
-        ? "Occupied"
-        : "Live",
+    nextAction: archived
+      ? "Restore listing"
+      : needsAttention
+        ? "Review property"
+        : tenancyStatus === "Available"
+          ? "View property"
+          : "Manage tenancy",
+    status: archived
+      ? "Archived"
+      : needsAttention
+        ? "Needs attention"
+        : tenancyStatus === "Occupied"
+          ? "Occupied"
+          : "Live",
     tenancyStatus,
     title: property.title,
     verification: property.verified ? "Verified" : "Pending",
