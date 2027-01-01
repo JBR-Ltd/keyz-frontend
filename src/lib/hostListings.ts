@@ -1079,8 +1079,21 @@ export async function saveHostListingDraft(
     amenities: input.amenities,
   };
 
-  const existingId =
-    input.id && isDraftId(input.id) ? toDraftNumber(input.id) : null;
+  // A published listing's id arriving here means something asked to save a live
+  // listing as a draft. Falling through to createDraft would make a draft copy
+  // of it, and publishing that copy adds a second listing for the same
+  // property, which is how editing one could end up duplicating it. A published
+  // listing is changed through submitHostListing, which PUTs against its id.
+  if (input.id && !isDraftId(input.id)) {
+    return {
+      data: null,
+      message:
+        "This listing is already published, so it cannot be saved as a draft.",
+      unavailable: false,
+    };
+  }
+
+  const existingId = input.id ? toDraftNumber(input.id) : null;
   const result = existingId
     ? await updateDraft(existingId, payload)
     : await createDraft(payload);

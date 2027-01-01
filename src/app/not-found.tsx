@@ -1,9 +1,24 @@
+"use client";
+
 import type { ReactElement } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
-import { PendingIconSwap } from "@/components/ui/pending-link";
 
 export default function NotFound(): ReactElement {
+  const router = useRouter();
+
+  const handleBack = (): void => {
+    // A tab opened straight onto a dead url has no earlier entry to return to,
+    // so browse stands in rather than a button that appears to do nothing
+    if (window.history.length > 1) {
+      router.back();
+      return;
+    }
+
+    router.push("/browse");
+  };
+
   return (
     <main className="flex min-h-screen items-center justify-center bg-bg px-6 py-16 text-primary">
       <section className="flex w-full max-w-xl flex-col items-center text-center">
@@ -25,15 +40,14 @@ export default function NotFound(): ReactElement {
           >
             Go to homepage
           </Link>
-          <Link
-            href="/browse"
+          <button
+            type="button"
+            onClick={handleBack}
             className="inline-flex min-h-12 items-center justify-center gap-2 font-body text-sm font-bold text-primary transition-all duration-200 ease-in-out hover:text-accent-alt hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           >
-            <PendingIconSwap size={16}>
-              <ArrowLeft size={16} aria-hidden="true" />
-            </PendingIconSwap>
-            Browse properties
-          </Link>
+            <ArrowLeft size={16} aria-hidden="true" />
+            Go back
+          </button>
         </div>
       </section>
     </main>
