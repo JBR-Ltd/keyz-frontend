@@ -35,6 +35,42 @@ export type ApiErrorCode =
   | "REVIEW_REQUIRES_COMPLETED_STAY"
   | "VIDEO_CALLS_UNAVAILABLE"
   | "ACCOUNT_HAS_OBLIGATIONS"
+  // Listing removal
+  | "LISTING_ARCHIVED"
+  | "LISTING_HAS_HISTORY"
+  | "LISTING_HAS_LIVE_ACTIVITY"
+  // Property availability
+  | "PROPERTY_NOT_VERIFIED"
+  | "PROPERTY_UNAVAILABLE"
+  // Bookings and tenancy
+  | "BOOKING_ALREADY_STARTED"
+  | "BOOKING_DISPUTE_OPEN"
+  | "BOOKING_WRONG_RENTAL_MODE"
+  | "RENTAL_REQUEST_DUPLICATE"
+  | "TENANCY_ALREADY_CONFIRMED"
+  | "GUEST_LIMIT_EXCEEDED"
+  | "AGREEMENT_LOCKED"
+  // Move-in
+  | "MOVE_IN_DATE_IN_PAST"
+  | "MOVE_IN_DATE_LOCKED"
+  | "MOVE_IN_DATE_REQUIRED"
+  | "MOVE_IN_PREFERENCE_INVALID"
+  // Short stays
+  | "SHORTLET_DATES_UNAVAILABLE"
+  | "SHORTLET_MINIMUM_NIGHTS"
+  // Payments and deposits
+  | "PAYMENT_ALREADY_MADE"
+  | "PAYMENT_NOT_DUE"
+  | "PAYMENT_UNAVAILABLE"
+  | "INSTALMENTS_UNAVAILABLE"
+  | "REFUND_FAILED"
+  | "DEPOSIT_NOT_HELD"
+  | "DEPOSIT_CLAIM_WINDOW_CLOSED"
+  | "COMPLIANCE_DETAILS_REQUIRED"
+  // Reviews, reports and chat
+  | "REVIEW_WINDOW_CLOSED"
+  | "REPORT_DUPLICATE"
+  | "CHAT_ATTACHMENT_UNAVAILABLE"
   // Virtual tour
   | "TOUR_PANORAMA_REJECTED"
   | "TOUR_PANORAMA_TOO_LARGE"
@@ -124,6 +160,58 @@ const ERROR_COPY: Record<ApiErrorCode, string> = {
     "Video calls are not available right now. Send a message instead.",
   ACCOUNT_HAS_OBLIGATIONS:
     "This account still has something outstanding, so it cannot be deleted yet. Deactivate it instead.",
+  // Listing removal
+  LISTING_ARCHIVED:
+    "This listing is archived, so it is not taking new activity.",
+  LISTING_HAS_HISTORY:
+    "This listing has bookings, viewings, offers, reviews or reports, so it can only be archived.",
+  LISTING_HAS_LIVE_ACTIVITY:
+    "This listing still has activity open. Answer, finish or cancel it first.",
+  // Property availability
+  PROPERTY_NOT_VERIFIED: "This home has not been verified yet.",
+  PROPERTY_UNAVAILABLE: "This home is not taking bookings right now.",
+  // Bookings and tenancy
+  BOOKING_ALREADY_STARTED:
+    "This has already begun, so it cannot be cancelled here. Report a problem from your booking instead.",
+  BOOKING_DISPUTE_OPEN:
+    "There is an open dispute on this booking, so it will be settled there.",
+  BOOKING_WRONG_RENTAL_MODE:
+    "This home is let by the night. Choose check-in and check-out dates instead.",
+  RENTAL_REQUEST_DUPLICATE: "You already have an open request for this home.",
+  TENANCY_ALREADY_CONFIRMED:
+    "Every unit in this listing already has a confirmed tenant.",
+  GUEST_LIMIT_EXCEEDED: "That is more guests than this home takes.",
+  AGREEMENT_LOCKED:
+    "Both of you have signed this agreement, so it cannot be changed.",
+  // Move-in
+  MOVE_IN_DATE_IN_PAST: "That move-in date has already passed.",
+  MOVE_IN_DATE_LOCKED:
+    "The payment on this tenancy has settled, so its move-in date is fixed.",
+  MOVE_IN_DATE_REQUIRED: "Choose the day you want to move in.",
+  MOVE_IN_PREFERENCE_INVALID: "Choose when you want to move in.",
+  // Short stays
+  SHORTLET_DATES_UNAVAILABLE:
+    "Those dates are already taken. Choose different ones.",
+  SHORTLET_MINIMUM_NIGHTS:
+    "That stay is shorter than the minimum for this home.",
+  // Payments and deposits
+  PAYMENT_ALREADY_MADE:
+    "The first payment has been made, so the plan is fixed.",
+  PAYMENT_NOT_DUE: "The host has to accept before you choose how to pay.",
+  PAYMENT_UNAVAILABLE: "The time to pay for this booking has run out.",
+  INSTALMENTS_UNAVAILABLE: "This host does not accept that way of paying.",
+  REFUND_FAILED:
+    "That refund did not go through. Contact support and we will sort it.",
+  DEPOSIT_NOT_HELD: "There is no deposit being held on this booking.",
+  DEPOSIT_CLAIM_WINDOW_CLOSED:
+    "The time to claim against this deposit has passed.",
+  COMPLIANCE_DETAILS_REQUIRED:
+    "Before a payment this size we need a few details from you.",
+  // Reviews, reports and chat
+  REVIEW_WINDOW_CLOSED: "The time to review this stay has closed.",
+  REPORT_DUPLICATE:
+    "You have already reported this listing. We are looking into it.",
+  CHAT_ATTACHMENT_UNAVAILABLE: "This listing has no tour to share yet.",
 
   TOUR_PANORAMA_REJECTED:
     "That photo was not accepted. Read the reason above and try again.",
