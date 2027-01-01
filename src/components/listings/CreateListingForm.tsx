@@ -641,6 +641,27 @@ export default function CreateListingForm({
   const showGuidedSummary = listingStepIndex >= 3;
   const coverPhoto = photos[0];
   const canDeleteDraft = draftId !== null && isDraftId(draftId);
+  // This form is opened for three things, and the id tells them apart: nothing
+  // for a new listing, a draft- id for an unfinished one, and a plain numeric
+  // id when ManageListingView sends a host here to edit a listing that is
+  // already published (see its editHref). The third case used to read as the
+  // second everywhere, which is how "Update Draft" on a live listing ended up
+  // creating a duplicate of it.
+  const isPublishedListing = draftId !== null && !isDraftId(draftId);
+  const modeEyebrow = !draftId
+    ? "New Listing"
+    : isPublishedListing
+      ? "Editing Listing"
+      : "Editing Draft";
+  const modeHeading = !draftId
+    ? "Create your listing"
+    : isPublishedListing
+      ? "Update your listing"
+      : "Continue your listing";
+  const submitLabel = isPublishedListing ? "Save changes" : "Submit Listing";
+  const submitPendingLabel = isPublishedListing
+    ? "Saving changes…"
+    : "Creating listing…";
 
   useEffect(() => {
     valuesRef.current = values;
@@ -1485,14 +1506,14 @@ export default function CreateListingForm({
               <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
                 <div>
                   <p className="font-accent text-xs font-bold uppercase tracking-[0.3em] text-primary">
-                    {draftId ? "Editing Draft" : "New Listing"}
+                    {modeEyebrow}
                   </p>
                   <h1
                     ref={stepHeadingRef}
                     tabIndex={-1}
                     className="mt-3 font-display text-3xl font-bold leading-tight text-primary outline-none"
                   >
-                    {draftId ? "Continue your listing" : "Create your listing"}
+                    {modeHeading}
                   </h1>
                   <p className="mt-2 max-w-2xl font-body text-base leading-7 text-muted">
                     Build a complete rental listing one focused step at a time.
@@ -1511,7 +1532,7 @@ export default function CreateListingForm({
               <div className="mt-4 flex items-end justify-between gap-4">
                 <div>
                   <p className="font-accent text-xs font-bold uppercase tracking-[0.24em] text-primary">
-                    {draftId ? "Editing Draft" : "New Listing"}
+                    {modeEyebrow}
                   </p>
                   <h1
                     ref={stepHeadingRef}
@@ -2465,30 +2486,34 @@ export default function CreateListingForm({
                       ? "Saving draft..."
                       : isDirty
                         ? "Unsaved changes"
-                        : draftId
-                          ? "Draft saved"
-                          : "Not saved yet"}
+                        : isPublishedListing
+                          ? "Listing saved"
+                          : draftId
+                            ? "Draft saved"
+                            : "Not saved yet"}
                   </p>
 
-                  <button
-                    type="button"
-                    onClick={() => void handleSaveDraft()}
-                    disabled={isSavingDraft || isSubmitting}
-                    aria-busy={isSavingDraft}
-                    className="inline-flex min-h-11 min-w-0 flex-1 items-center justify-center whitespace-nowrap rounded-full border border-primary/20 bg-transparent px-3 py-2.5 font-body text-xs font-bold text-primary transition-all duration-200 hover:border-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:cursor-not-allowed disabled:opacity-60 sm:min-h-12 sm:flex-none sm:px-6 sm:py-3 sm:text-sm"
-                  >
-                    <AsyncButtonContent
-                      isPending={isSavingDraft}
-                      pendingLabel={draftId ? "Updating..." : "Saving..."}
+                  {isPublishedListing ? null : (
+                    <button
+                      type="button"
+                      onClick={() => void handleSaveDraft()}
+                      disabled={isSavingDraft || isSubmitting}
+                      aria-busy={isSavingDraft}
+                      className="inline-flex min-h-11 min-w-0 flex-1 items-center justify-center whitespace-nowrap rounded-full border border-primary/20 bg-transparent px-3 py-2.5 font-body text-xs font-bold text-primary transition-all duration-200 hover:border-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:cursor-not-allowed disabled:opacity-60 sm:min-h-12 sm:flex-none sm:px-6 sm:py-3 sm:text-sm"
                     >
-                      <span className="sm:hidden">
-                        {draftId ? "Update draft" : "Save draft"}
-                      </span>
-                      <span className="hidden sm:inline">
-                        {draftId ? "Update Draft" : "Save as Draft"}
-                      </span>
-                    </AsyncButtonContent>
-                  </button>
+                      <AsyncButtonContent
+                        isPending={isSavingDraft}
+                        pendingLabel={draftId ? "Updating..." : "Saving..."}
+                      >
+                        <span className="sm:hidden">
+                          {draftId ? "Update draft" : "Save draft"}
+                        </span>
+                        <span className="hidden sm:inline">
+                          {draftId ? "Update Draft" : "Save as Draft"}
+                        </span>
+                      </AsyncButtonContent>
+                    </button>
+                  )}
 
                   {listingStep === "review" ? (
                     <button
@@ -2505,9 +2530,9 @@ export default function CreateListingForm({
                     >
                       <AsyncButtonContent
                         isPending={isSubmitting}
-                        pendingLabel="Creating listing…"
+                        pendingLabel={submitPendingLabel}
                       >
-                        Submit Listing
+                        {submitLabel}
                       </AsyncButtonContent>
                     </button>
                   ) : (
@@ -2582,10 +2607,10 @@ export default function CreateListingForm({
       <div className="mx-auto max-w-5xl">
         <header className="pb-10">
           <p className="font-accent text-xs font-bold uppercase tracking-[0.3em] text-primary">
-            {draftId ? "Editing Draft" : "New Listing"}
+            {modeEyebrow}
           </p>
           <h1 className="mt-4 font-display text-3xl font-bold leading-tight text-primary">
-            {draftId ? "Continue your listing" : "Create your listing"}
+            {modeHeading}
           </h1>
           <p className="mt-4 max-w-2xl font-body text-base leading-7 text-muted">
             Add the property information and photos required for verification.
@@ -2987,20 +3012,22 @@ export default function CreateListingForm({
 
           <footer className="sticky bottom-0 z-20 mt-6 border-t border-border bg-bg py-4 shadow-xl">
             <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-              <button
-                type="button"
-                onClick={() => void handleSaveDraft()}
-                disabled={isSavingDraft || isSubmitting}
-                className="inline-flex min-h-12 items-center justify-center rounded-full border border-primary/30 bg-bg px-6 py-3 font-body text-sm font-bold text-primary transition-all duration-200 ease-in-out hover:bg-surface-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:cursor-not-allowed disabled:opacity-60"
-                aria-busy={isSavingDraft}
-              >
-                <AsyncButtonContent
-                  isPending={isSavingDraft}
-                  pendingLabel={draftId ? "Updating draft…" : "Saving draft…"}
+              {isPublishedListing ? null : (
+                <button
+                  type="button"
+                  onClick={() => void handleSaveDraft()}
+                  disabled={isSavingDraft || isSubmitting}
+                  className="inline-flex min-h-12 items-center justify-center rounded-full border border-primary/30 bg-bg px-6 py-3 font-body text-sm font-bold text-primary transition-all duration-200 ease-in-out hover:bg-surface-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:cursor-not-allowed disabled:opacity-60"
+                  aria-busy={isSavingDraft}
                 >
-                  {draftId ? "Update Draft" : "Save as Draft"}
-                </AsyncButtonContent>
-              </button>
+                  <AsyncButtonContent
+                    isPending={isSavingDraft}
+                    pendingLabel={draftId ? "Updating draft…" : "Saving draft…"}
+                  >
+                    {draftId ? "Update Draft" : "Save as Draft"}
+                  </AsyncButtonContent>
+                </button>
+              )}
               <button
                 type="submit"
                 aria-disabled={!canSubmit || isSubmitting}
@@ -3014,9 +3041,9 @@ export default function CreateListingForm({
               >
                 <AsyncButtonContent
                   isPending={isSubmitting}
-                  pendingLabel="Creating listing…"
+                  pendingLabel={submitPendingLabel}
                 >
-                  Submit Listing
+                  {submitLabel}
                 </AsyncButtonContent>
               </button>
             </div>
